@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-pages/
+.env.*
+*.sqlite*
+*.db
+*.pem
+*.key
+outbox.txt
+.data/
+.env
+.DS_Store
+*.log
+.pnpm-store/

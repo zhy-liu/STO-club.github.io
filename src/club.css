@@ -1,0 +1,674 @@
+.clubTitle,
+.roomTitle {
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+.join {
+  max-width: 345px;
+}
+.join input {
+  padding: 8px 12px;
+  min-width: 0;
+}
+.activityGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.activityGrid button {
+  border: 1px solid var(--line);
+  padding: clamp(24px, 2.8vw, 48px);
+  text-align: left;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.activityGrid button:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.activityGrid .spread {
+  width: 100%;
+  margin-bottom: 14px;
+}
+.activityGrid .spread svg {
+  height: 32px;
+  width: 32px;
+  color: var(--accent);
+}
+.activityGrid em {
+  color: var(--muted);
+  opacity: 0.5;
+}
+.activityGrid p {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.activityGrid .textlink {
+  margin-top: auto;
+}
+.library {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 5vw;
+}
+.library > section {
+  min-width: 0;
+}
+.current {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.current img {
+  width: 32%;
+  aspect-ratio: 1;
+}
+.current .eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.11em;
+}
+.current h2 {
+  font-size: clamp(24px, 2.1vw, 36px);
+}
+.current p {
+  font-size: 14px;
+  margin-top: 10px;
+}
+.library .artist {
+  margin: 25px 0 18px;
+}
+.movements {
+  margin: 0 0 22px;
+  gap: 18px;
+}
+.movements button {
+  padding: 5px 0;
+}
+.versions {
+  margin-top: 32px;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 12px;
+}
+.track.selected,
+.track:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.track img {
+  width: 58px;
+  aspect-ratio: 1;
+}
+.track svg {
+  margin-left: auto;
+  width: 18px;
+}
+.track b,
+.track small {
+  display: block;
+}
+.track b {
+  font: 500 17px var(--serif);
+  margin-bottom: 4px;
+}
+.library section > h3 {
+  margin-bottom: 22px;
+}
+.player .inline {
+  gap: 7px;
+  margin: 14px 0;
+}
+.player input,
+.poolControls input {
+  padding: 0;
+  accent-color: var(--accent);
+}
+.video:empty {
+  display: none;
+}
+.video iframe {
+  border: 0;
+}
+.playPage {
+  padding: calc(var(--head) + 42px) 0 96px;
+  min-height: 85vh;
+  background: linear-gradient(#13110f var(--head), var(--paper) var(--head));
+}
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 24%);
+  gap: 24px;
+  align-items: start;
+}
+.room .table,
+.room aside {
+  background: var(--surface);
+  padding: clamp(20px, 2vw, 36px);
+  border: 1px solid var(--line);
+}
+.room aside {
+  padding: 22px;
+  min-width: 0;
+}
+.room .library {
+  gap: 24px;
+}
+.room .current {
+  gap: 14px;
+}
+.room .track {
+  gap: 11px;
+}
+.room .track img {
+  width: 44px;
+}
+.room .track b {
+  font-size: 15px;
+}
+.roomTitle small {
+  display: block;
+  margin-top: 7px;
+  letter-spacing: 0.08em;
+}
+.playerName {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.chat {
+  height: 230px;
+  margin: 18px 0;
+  border-top: 1px solid var(--line);
+  overflow: auto;
+}
+.chat p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding-top: 6px;
+}
+.chat b {
+  font-weight: 500;
+  color: var(--accent);
+}
+.poolControls,
+.seats {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 22px 0;
+  flex-wrap: wrap;
+}
+.poolControls label {
+  flex: 1;
+  min-width: 100px;
+}
+.pool canvas {
+  width: 100%;
+  display: block;
+  cursor: crosshair;
+  margin: 20px 0;
+  border-radius: 12px;
+  touch-action: none;
+}
+.score {
+  justify-content: space-around;
+  font: 500 20px var(--serif);
+}
+.truthPanel,
+.pokerPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  text-align: center;
+  min-height: 390px;
+  justify-content: center;
+}
+.truthChoices,
+.hand {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.truthChoices button {
+  background: var(--tint);
+  font: 500 22px var(--serif);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  width: clamp(110px, 15vw, 180px);
+  aspect-ratio: 0.78;
+}
+.truthChoices button:hover {
+  border-color: var(--accent);
+}
+.truthChoices i {
+  display: block;
+  font-size: 48px;
+  margin-bottom: 18px;
+}
+.pokerPanel p,
+.pool p {
+  font-size: 14px;
+}
+.pokerPanel .actions {
+  justify-content: center;
+  gap: 10px;
+}
+.pokerPanel input {
+  max-width: 84px;
+  padding: 6px 10px;
+}
+.pokerPanel button:disabled {
+  opacity: 0.6;
+}
+.hand {
+  flex-wrap: wrap;
+  margin: 16px auto 8px;
+  gap: 6px;
+}
+.hand button,
+.hand button:disabled {
+  border-radius: 6px;
+  font: normal clamp(17px, 1.5vw, 24px) Georgia;
+  color: #1d2634;
+  border: 1px solid #d4ccba;
+  background: #fdfbf7;
+  width: clamp(39px, 4.5vw, 76px);
+  aspect-ratio: 0.7;
+  box-shadow: 0 3px 5px #0001;
+  opacity: 1;
+  transition: transform 0.2s;
+}
+.hand button.red {
+  color: #b42827;
+}
+.hand button.held {
+  transform: translateY(-10px);
+  background: #f5dfaa;
+  border-color: #b4874b;
+}
+.seats {
+  margin: 0;
+  justify-content: center;
+  gap: 8px;
+}
+.seats span {
+  font-size: 14px;
+  background: var(--tint);
+  padding: 6px 12px;
+  border-radius: 15px;
+}
+.seats .currentSeat {
+  background: var(--accent);
+  color: var(--paper);
+}
+.landlordPanel .inline {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.landlordPanel details {
+  font-size: 14px;
+  margin-top: 12px;
+}
+.landlordPanel summary {
+  cursor: pointer;
+}
+.landlordPanel .hand {
+  row-gap: 16px;
+}
+.quiz {
+  display: block;
+  margin: 26px 0 0;
+  background: #faf5eb;
+  width: 100%;
+  height: max(730px, 93svh);
+  border: 0;
+}
+.parchment {
+  background:
+    linear-gradient(#161310 var(--head), transparent var(--head)),
+    radial-gradient(circle at 12% 0%, #fffef9, #f5eee2);
+  --accent: #765333;
+  --paper: #fffcf5;
+  --ink: #2c1810;
+  --muted: #79644f;
+  color: var(--ink);
+}
+[data-theme='dark'] .parchment {
+  background: linear-gradient(#151310 var(--head), #1c1814 var(--head));
+  --accent: #e7bd83;
+  --ink: #fff4de;
+  --paper: #28221c;
+  --muted: #d0baa2;
+}
+.duel {
+  margin: 26px auto 0;
+  width: min(92%, 682px);
+  background: linear-gradient(var(--paper), color-mix(in srgb, var(--paper) 96%, #a68154));
+  border: 1px solid #b0916755;
+  padding: 42px 34px;
+  text-align: center;
+  box-shadow: 0 14px 40px #42270a11;
+  border-radius: 22px;
+}
+.duel .musicMark {
+  color: var(--accent);
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.duel h2 {
+  font-size: clamp(25px, 3.2vw, 38px);
+}
+.duel p {
+  margin: 16px 0 22px;
+}
+.duel button,
+.miniFaces img {
+  border-radius: 14px;
+}
+.duel .btn {
+  background: linear-gradient(130deg, #63462b, #96704a);
+  color: #fff;
+  border: 0;
+  font-weight: 600;
+  padding: 12px 22px;
+  min-height: 50px;
+}
+.duel .btn:hover {
+  filter: brightness(1.18);
+}
+.duel .btn.slim,
+.options button,
+.sizes button {
+  background: var(--paper);
+  border: 1px solid #c4a882;
+  color: var(--accent);
+}
+.duel .chosen {
+  background: #805c38;
+  color: white;
+}
+.miniFaces,
+.sizes,
+.duelActions,
+.winner {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.miniFaces img {
+  width: clamp(54px, 8vw, 78px);
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  margin: 0 -11px;
+  box-shadow: 0 3px 8px #27200b18;
+}
+.sizes button {
+  padding: 9px 16px;
+}
+.options {
+  text-align: left;
+  padding: 15px 0;
+}
+.options b {
+  display: block;
+  margin: 16px 0 8px;
+}
+.options button {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  position: relative;
+}
+.pair > i {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--paper);
+  border: 1px solid #c4a882;
+  border-radius: 50%;
+  color: var(--accent);
+  font: italic 17px Georgia;
+  pointer-events: none;
+}
+.pair button,
+.winner {
+  border: 1px solid #b7906066;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  background: var(--paper);
+  border-radius: 17px;
+}
+.pair button:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px #785d3626;
+}
+.pair img,
+.winner img {
+  width: min(85%, 180px);
+  margin-bottom: 10px;
+  border-radius: 50%;
+  border: 4px double #c4a882;
+  padding: 4px;
+}
+.duel i {
+  font-family: Georgia;
+  color: var(--muted);
+}
+.duel progress {
+  width: 100%;
+  accent-color: #9c774e;
+  height: 11px;
+}
+.progressLabel {
+  font-size: 14px;
+  color: var(--accent);
+  margin: 22px 0 2px;
+}
+@media (max-width: 1160px) {
+  .room .library {
+    grid-template-columns: 1fr;
+  }
+  .room .current img {
+    max-width: 168px;
+  }
+  .activityGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .room,
+  .library {
+    grid-template-columns: 1fr;
+  }
+  .library {
+    gap: 46px;
+  }
+  .room .table {
+    padding: 20px;
+  }
+  .activityGrid {
+    gap: 12px;
+  }
+  .current img {
+    max-width: 162px;
+  }
+  .room .chat {
+    height: 136px;
+  }
+}
+@media (max-width: 620px) {
+  .activityGrid {
+    grid-template-columns: 1fr;
+  }
+  .activityGrid button {
+    gap: 7px;
+  }
+  .activityGrid .spread {
+    margin-bottom: 3px;
+  }
+  .current {
+    gap: 14px;
+  }
+  .room .current h2,
+  .current h2 {
+    font-size: 20px;
+  }
+  .library .artist {
+    font-size: 14px;
+  }
+  .movements {
+    gap: 14px;
+  }
+  .movements button {
+    font-size: 12px;
+  }
+  .room .table {
+    padding: 16px;
+  }
+  .playPage {
+    padding-top: calc(var(--head) + 26px);
+  }
+  .roomTitle {
+    gap: 16px;
+  }
+  .spread {
+    flex-wrap: wrap;
+  }
+  .duel {
+    padding: 22px 14px;
+  }
+  .pair {
+    gap: 10px;
+  }
+  .pair button {
+    padding: 18px 8px;
+  }
+  .pair img {
+    width: 100%;
+  }
+  .pair h3 {
+    font-size: 18px;
+  }
+  .pair i,
+  .pair small {
+    font-size: 12px;
+  }
+  .pair > i {
+    width: 30px;
+    height: 30px;
+    top: 36%;
+  }
+  .sizes button {
+    padding: 8px 12px;
+  }
+  .pokerPanel {
+    gap: 12px;
+  }
+  .pokerPanel .actions {
+    gap: 6px;
+  }
+  .hand {
+    gap: 4px;
+  }
+  .hand button,
+  .hand button:disabled {
+    width: 37px;
+  }
+  .join {
+    max-width: 100%;
+  }
+  .duel .btn {
+    min-height: 41px;
+  }
+  .roomTitle .btn {
+    padding: 0 12px;
+  }
+  .parchment .wrap {
+    width: 90%;
+  }
+  .track {
+    gap: 10px;
+  }
+  .player .inline {
+    flex-wrap: wrap;
+  }
+  .player input {
+    width: 85px;
+    flex: 1;
+  }
+  .chat input {
+    font-size: 16px;
+  }
+}
+.boards {
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.post {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: clamp(18px, 3vw, 42px);
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+}
+.post small {
+  color: var(--accent);
+}
+.post h3 {
+  margin: 12px 0;
+}
+.post p {
+  white-space: pre-wrap;
+  margin-bottom: 20px;
+}
+.post form,
+.reply {
+  margin-top: 20px;
+}
+.reply {
+  padding: 12px 18px;
+  background: var(--tint);
+}
+.reply p {
+  margin-bottom: 4px;
+}
+.room.localTable {
+  display: block;
+  max-width: 960px;
+  margin: auto;
+}
+.localTable .empty .actions {
+  justify-content: center;
+}
+.library audio {
+  width: 100%;
+  max-width: 470px;
+}
