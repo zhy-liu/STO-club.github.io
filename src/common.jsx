@@ -1,3 +1,4 @@
+import { pagesDemo } from './pages-demo'
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronRight, Copy, Check } from 'lucide-react'
 export const Context = createContext(null)
@@ -9,7 +10,7 @@ export const staticSite = import.meta.env.MODE === 'pages'
 export const img = (key) => import.meta.env.BASE_URL + 'assets/' + key + '.webp'
 export const pad = (n) => String(n).padStart(2, '0')
 export async function api(path, data = {}) {
-  if (staticSite) throw new Error('offline')
+  if (staticSite) return pagesDemo(path, data)
   const res = await fetch('/api/' + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

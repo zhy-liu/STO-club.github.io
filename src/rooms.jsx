@@ -90,12 +90,12 @@ function useCreate() {
     }
   }, [user])
   const create = async (kind, track = 0, movement = 0) => {
-    if (staticSite) return go(['quiz', 'duel'].includes(kind) ? kind : 'table/' + kind)
     if (!user) {
       request.current = [kind, track, movement]
       return open('login')
     }
     if (['quiz', 'duel'].includes(kind)) return go(kind)
+    if (staticSite) return go('table/' + kind)
     set(true)
     try {
       const r = await api('create', { kind, track, movement })

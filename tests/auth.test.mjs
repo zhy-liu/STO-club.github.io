@@ -24,6 +24,24 @@ test('local mail, review, login, forum ownership and disabling an account', asyn
     member = client(),
     guest = client()
   await admin('login', { name: 'admin', password: process.env.ADMIN_PASSWORD })
+  const roster = [
+    { name: 'violin', password: crypto.randomUUID() },
+    { name: 'cello', password: crypto.randomUUID() },
+  ]
+  await assert.rejects(guest('add', { list: roster }), /auth/)
+  await assert.rejects(guest('login', roster[0]), /login/)
+  await assert.rejects(admin('add', { list: [...roster, roster[0]] }), /exists/)
+  await assert.rejects(guest('login', roster[0]), /login/)
+  const imported = await admin('add', { list: roster })
+  assert.equal(imported.users.filter((u) => u.status === 'active' && !u.admin).length, 2)
+  for (const entry of roster) {
+    const player = client()
+    const { user } = await player('login', entry)
+    assert.equal(user.admin, 0)
+    await assert.rejects(player('add', { list: roster }), /forbidden/)
+    await player('logout')
+    await assert.rejects(player('symbol', { composer: 0 }), /auth/)
+  }
   const email = 'test@shanghaitech.edu.cn',
     data = { email, name: 'oboe', password: crypto.randomUUID() }
   await assert.rejects(member('code', { email: email + '.example.org' }), /domain/)

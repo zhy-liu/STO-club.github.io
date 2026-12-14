@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { X, ArrowRight, UserRound } from 'lucide-react'
-import { api, errorText, go, useSite, Page, Title, Jump, img } from './common'
+import { staticSite, api, errorText, go, useSite, Page, Title, Jump, img } from './common'
 import { composers } from './composers'
 export function Login({ initial, close }) {
   const { t, localMail, setUser } = useSite(),
@@ -8,7 +8,7 @@ export function Login({ initial, close }) {
     [notice, say] = useState(''),
     [loading, busy] = useState(false)
   const [email, edit] = useState(''),
-    register = mode === 'register'
+    register = !staticSite && mode === 'register'
   const dialog = useRef()
   useEffect(() => {
     dialog.current.showModal()
@@ -53,7 +53,16 @@ export function Login({ initial, close }) {
         </button>
         <span className="eyebrow">STO Members</span>
         <h2>{register ? t('注册团员账号', 'Apply for membership') : t('团员登录', 'Member sign in')}</h2>
+        {staticSite && (
+          <p className="demoNote">
+            {t(
+              '此处仅供测试。请使用乐团提供的测试账号，勿输入个人密码。',
+              'Use only the orchestra’s demo credentials. Do not enter a personal password.',
+            )}
+          </p>
+        )}
         <form
+          method="dialog"
           key={mode}
           onSubmit={(e) => {
             e.preventDefault()
@@ -61,8 +70,8 @@ export function Login({ initial, close }) {
           }}
         >
           <label>
-            {register ? t('用户名', 'Username') : t('用户名或邮箱', 'Username or email')}
-            <input name="name" autoComplete="username" required />
+            {register || staticSite ? t('用户名', 'Username') : t('用户名或邮箱', 'Username or email')}
+            <input name="name" autoComplete={staticSite ? 'off' : 'username'} required />
           </label>
           {register && (
             <>
@@ -108,7 +117,7 @@ export function Login({ initial, close }) {
               minLength={register ? 8 : 1}
               maxLength={128}
               placeholder={register ? t('至少 8 位', 'At least 8 characters') : ''}
-              autoComplete={register ? 'new-password' : 'current-password'}
+              autoComplete={staticSite ? 'off' : register ? 'new-password' : 'current-password'}
             />
           </label>
           {notice && <p role="status">{notice}</p>}
@@ -117,17 +126,19 @@ export function Login({ initial, close }) {
             <ArrowRight />
           </button>
         </form>
-        <button
-          className="textlink"
-          onClick={() => {
-            change(register ? 'login' : 'register')
-            say('')
-          }}
-        >
-          {register
-            ? t('已有账号，返回登录', 'Already a member? Sign in')
-            : t('没有账号？申请注册', 'Create an account')}
-        </button>
+        {!staticSite && (
+          <button
+            className="textlink"
+            onClick={() => {
+              change(register ? 'login' : 'register')
+              say('')
+            }}
+          >
+            {register
+              ? t('已有账号，返回登录', 'Already a member? Sign in')
+              : t('没有账号？申请注册', 'Create an account')}
+          </button>
+        )}
       </div>
     </dialog>
   )
@@ -138,14 +149,20 @@ export function Locked() {
     <Page title={['团员专区', 'Members only']} category="STO Members">
       <div className="empty">
         <UserRound />
-        <h3>{t('请登录已通过审核的团员账号', 'Sign in with an approved account')}</h3>
+        <h3>
+          {staticSite
+            ? t('请使用乐团测试账号登录', 'Sign in with the orchestra demo account')
+            : t('请登录已通过审核的团员账号', 'Sign in with an approved account')}
+        </h3>
         <div className="actions">
           <button className="btn" onClick={() => open('login')}>
             {t('登录', 'Sign in')}
           </button>
-          <button className="btn outline" onClick={() => open('register')}>
-            {t('申请注册', 'Register')}
-          </button>
+          {!staticSite && (
+            <button className="btn outline" onClick={() => open('register')}>
+              {t('申请注册', 'Register')}
+            </button>
+          )}
         </div>
       </div>
     </Page>
@@ -195,18 +212,36 @@ export function Account() {
             {t('退出登录', 'Sign out')}
           </button>
         </article>
-        <form onSubmit={submit}>
-          <h3>{t('修改密码', 'Change password')}</h3>
-          <label>
-            {t('原密码', 'Current password')}
-            <input type="password" name="old" autoComplete="current-password" required />
-          </label>
-          <label>
-            {t('新密码（至少 8 位）', 'New password (8+ characters)')}
-            <input type="password" name="password" autoComplete="new-password" required minLength="8" />
-          </label>
-          <button className="btn">{t('保存', 'Save')}</button>
-        </form>
+        {staticSite ? (
+          <article>
+            <Title category="STO Members" title={['测试账号', 'Demo account']} />
+            <p>
+              {t(
+                '此账号仅用于体验团员页面。登录状态保留在当前标签页，作曲家象征保存在这台设备上。',
+                'This account previews member pages. Sign-in lasts for this tab. Your composer is saved on this device.',
+              )}
+            </p>
+            <p>
+              <Jump to="club">{t('线上俱乐部', 'Orchestra club')}</Jump>
+            </p>
+            <p>
+              <Jump to="research">{t('学习科研', 'Research')}</Jump>
+            </p>
+          </article>
+        ) : (
+          <form onSubmit={submit}>
+            <h3>{t('修改密码', 'Change password')}</h3>
+            <label>
+              {t('原密码', 'Current password')}
+              <input type="password" name="old" autoComplete="current-password" required />
+            </label>
+            <label>
+              {t('新密码（至少 8 位）', 'New password (8+ characters)')}
+              <input type="password" name="password" autoComplete="new-password" required minLength="8" />
+            </label>
+            <button className="btn">{t('保存', 'Save')}</button>
+          </form>
+        )}
       </div>
     </Page>
   )

@@ -913,6 +913,12 @@ label {
   gap: 7px;
   font-size: 14px;
 }
+.modal .demoNote {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
 .modal form {
   margin: 24px 0 18px;
 }

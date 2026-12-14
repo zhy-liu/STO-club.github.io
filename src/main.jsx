@@ -137,12 +137,7 @@ function Header({ path, toggleLanguage, theme, toggleTheme }) {
           >
             {t('EN', '中')}
           </button>
-          {staticSite ? (
-            <a className="login" aria-label={t('我的作曲家', 'My composer')} href="#/duel">
-              <UserRound />
-              {t('我的作曲家', 'My composer')}
-            </a>
-          ) : user ? (
+          {user ? (
             <a className="login" aria-label={t('个人主页', 'Profile')} href="#/account">
               <UserRound />
               {user.name}
@@ -205,22 +200,14 @@ function Route({ path, part }) {
     return <Sections current={sections.find((s) => s.id === path)} />
   if (path === 'music') return <Music part={part} />
   if (path === 'club') return <Club />
-  if (staticSite) {
-    if (path === 'table') return <Table key={part} kind={part} />
-    if (path === 'research') return <Research part={part} />
-    if (path === 'duel') return <Duel part={part} />
-    if (path === 'quiz') return <Quiz />
-    if (path === 'affairs')
-      return <Page title={['团务信息', 'Orchestra affairs']} category="Orchestra Affairs" />
-    return <Home />
-  }
   if (user === undefined) return null
   if (!user) return <Locked />
-  if (path === 'admin' && user.admin) return <Admin />
+  if (staticSite && path === 'table') return <Table kind={part} />
+  if (!staticSite && path === 'admin' && user.admin) return <Admin />
   if (path === 'account') return <Account />
   if (path === 'duel') return <Duel part={part} />
   if (path === 'quiz') return <Quiz />
-  if (path === 'room') return <Room code={part} />
+  if (!staticSite && path === 'room') return <Room code={part} />
   if (path === 'research') return <Research part={part} />
   if (path === 'affairs')
     return <Page title={['团务信息', 'Orchestra affairs']} category="Orchestra Affairs" />
@@ -242,13 +229,12 @@ function App() {
       open(null)
     }
     window.addEventListener('hashchange', change)
-    if (!staticSite)
-      api('me')
-        .then((r) => {
-          setUser(r.user || null)
-          mail(r.localMail)
-        })
-        .catch(() => setUser(null))
+    api('me')
+      .then((r) => {
+        setUser(r.user || null)
+        mail(r.localMail)
+      })
+      .catch(() => setUser(null))
     return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => {
@@ -282,7 +268,7 @@ function App() {
         <Route path={path} part={part} key={hash} />
       </main>
       <Footer />
-      {!staticSite && modal && <Login initial={modal} close={() => open(null)} />}
+      {modal && <Login initial={modal} close={() => open(null)} />}
       {toast && (
         <div role="status" className="toast">
           {toast}

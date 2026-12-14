@@ -56,8 +56,7 @@ function Portrait({ index }) {
 }
 export function Duel({ part }) {
   const { t, setUser, user, notify } = useSite()
-  const [saved, store] = useState(() => (staticSite ? localStorage.getItem('sto.composer') : null))
-  const symbol = staticSite ? saved : user?.composer
+  const symbol = user?.composer
   const preset = (part || '').split('-').map(Number)
   const fromInvitation =
     sizes.includes(preset.length) &&
@@ -75,16 +74,14 @@ export function Duel({ part }) {
     window.scrollTo(0, 0)
   }
   async function save() {
-    if (staticSite) {
-      localStorage.setItem('sto.composer', String(queue[0]))
-      store(String(queue[0]))
-      notify(t('已保存在当前浏览器', 'Saved in this browser'))
-      return
-    }
     busy(true)
     try {
       setUser((await api('symbol', { composer: queue[0] })).user)
-      notify(t('已保存到个人主页', 'Saved to your profile'))
+      notify(
+        staticSite
+          ? t('已保存在当前浏览器', 'Saved in this browser')
+          : t('已保存到个人主页', 'Saved to your profile'),
+      )
     } catch (e) {
       notify(errorText(t, e))
     } finally {
