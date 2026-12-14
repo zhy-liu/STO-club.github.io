@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { X, ArrowRight, UserRound } from 'lucide-react'
 import { staticSite, api, errorText, go, useSite, Page, Title, Jump, img } from './common'
+import { Expenses, Applications } from './forms'
+import { rehearsalPolicy } from './bookings'
 import { composers } from './composers'
 export function Login({ initial, close }) {
   const { t, localMail, setUser } = useSite(),
@@ -183,8 +185,17 @@ export function Account() {
     }
   }
   return (
-    <Page title={[user.name, user.name]} category="Member profile">
-      <div className="split">
+    <Page
+      title={['个人中心', 'My account']}
+      category="STO Members"
+      extra={
+        <div className="accountName">
+          <UserRound size={18} />
+          {user.name}
+        </div>
+      }
+    >
+      <div className="split profile">
         <article>
           <Title category="My Composer" title={['我的作曲家象征', 'My composer']} />
           {composer && (
@@ -201,6 +212,18 @@ export function Account() {
               <Jump to="admin">{t('用户管理与注册审核', 'Manage members')}</Jump>
             </p>
           )}
+          <p>
+            <Jump to="booking">{t('排练室预约', 'Book rehearsal room')}</Jump>
+            <small className="bookingNote">{t(...rehearsalPolicy)}</small>
+          </p>
+          <p>
+            <button
+              className="textlink"
+              onClick={() => document.getElementById('expenses')?.scrollIntoView({ block: 'start' })}
+            >
+              {t('报销申请（测试）', 'Reimbursement (test)')}
+            </button>
+          </p>
           <button
             className="btn outline"
             onClick={async () => {
@@ -222,10 +245,13 @@ export function Account() {
               )}
             </p>
             <p>
-              <Jump to="club">{t('线上俱乐部', 'Orchestra club')}</Jump>
+              <Jump to="club">{t('线上俱乐部', 'Online club')}</Jump>
             </p>
             <p>
-              <Jump to="research">{t('学习科研', 'Research')}</Jump>
+              <Jump to="offline">{t('线下俱乐部', 'Outings')}</Jump>
+            </p>
+            <p>
+              <Jump to="plaza">{t('广场', 'Community')}</Jump>
             </p>
           </article>
         ) : (
@@ -243,6 +269,7 @@ export function Account() {
           </form>
         )}
       </div>
+      <Expenses key={user.name} />
     </Page>
   )
 }
@@ -342,6 +369,7 @@ export function Admin() {
           {t('添加账号', 'Add accounts')}
         </button>
       </form>
+      <Applications />
     </Page>
   )
 }

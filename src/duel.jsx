@@ -80,7 +80,7 @@ export function Duel({ part }) {
       notify(
         staticSite
           ? t('已保存在当前浏览器', 'Saved in this browser')
-          : t('已保存到个人主页', 'Saved to your profile'),
+          : t('已保存到个人中心', 'Saved to your profile'),
       )
     } catch (e) {
       notify(errorText(t, e))

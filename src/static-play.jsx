@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { hostRoom } from './peer-room'
+import { ArrowLeft, UsersRound } from 'lucide-react'
 import { useSite, errorText } from './common'
 import { start, play, view } from '../server/games.mjs'
 import { Poker, Texas, Landlord, Truth, Pool } from './games'
@@ -11,7 +12,7 @@ const options = {
   texas: [Texas, 2, 6, '德州扑克', 'Texas hold’em'],
   landlord: [Landlord, 3, 3, '斗地主', 'Dou Dizhu'],
 }
-// This is an in-person game on one screen. No accounts or online rooms are created.
+// Shared-device games stay here. Online games transition to the room route.
 export function Table({ kind }) {
   const { t, notify } = useSite()
   const [room, setRoom] = useState(null)
@@ -41,7 +42,7 @@ export function Table({ kind }) {
     }
   }
   return (
-    <div className="playPage">
+    <div className={kind === 'pool' ? 'playPage localPool' : 'playPage'}>
       <div className="wrap">
         <div className="spread roomTitle">
           <a href="#/club" className="textlink">
@@ -59,12 +60,19 @@ export function Table({ kind }) {
             {!room ? (
               <div className="empty">
                 <h2>{title}</h2>
-                <p>
-                  {t('选择人数，在同一台设备上轮流游戏。', 'Choose how many people will share this device.')}
-                </p>
+                <button className="btn" onClick={() => hostRoom(kind)}>
+                  <UsersRound /> {t('创建联机房间', 'Create online room')}
+                </button>
+                <small>
+                  {t(
+                    '创建后分享邀请链接，房主需保持页面打开。联机使用 WebRTC，请只邀请信任的朋友。',
+                    'Share the invitation and keep this tab open as host. Only invite trusted friends over WebRTC.',
+                  )}
+                </small>
+                <div className="sameDevice">{t('同屏游戏', 'Play on this device')}</div>
                 <div className="actions">
                   {Array.from({ length: max - min + 1 }, (_, i) => i + min).map((n) => (
-                    <button className="btn" onClick={() => begin(n)} key={n}>
+                    <button className="btn outline" onClick={() => begin(n)} key={n}>
                       {n}
                       {t(' 人', n === 1 ? ' player' : ' players')}
                     </button>

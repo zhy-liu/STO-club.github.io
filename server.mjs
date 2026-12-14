@@ -23,6 +23,7 @@ function leave(room, uid) {
     room.game.prompt = null
   }
   if (room.kind === 'pool') room.game = start('pool', room.people[0].id)
+  if (room.kind === 'dinner') delete room.game.votes[uid]
 }
 // A closed browser should not strand a game. Allow time to reconnect first.
 setInterval(() => {
@@ -68,7 +69,10 @@ function events(route, d, user) {
   ensure(room, 'gone')
   const me = room.people.find((p) => p.id === user.id)
   if (route === 'join' && !me) {
-    ensure(room.people.length < ({ pool: 2, poker: 6, texas: 6, landlord: 3 }[room.kind] || 40), 'full')
+    ensure(
+      room.people.length < ({ pool: 2, poker: 6, texas: 6, landlord: 3, dinner: 48 }[room.kind] || 40),
+      'full',
+    )
     ensure(!room.game.phase || ['lobby', 'show'].includes(room.game.phase), 'busy')
     room.people.push(participant(user))
     if (['poker', 'texas', 'landlord'].includes(room.kind)) room.game = start(room.kind)

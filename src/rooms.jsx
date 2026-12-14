@@ -13,12 +13,15 @@ import {
   Play,
   Pause,
   Users,
+  Utensils,
   ChevronRight,
 } from 'lucide-react'
 import { staticSite, api, go, useSite, Page, Title, CopyLink, errorText, External, img, pad } from './common'
+import { hostRoom, takeHost, connectRoom } from './peer-room'
 import { composers } from './composers'
 import { tracks } from './data'
 import { Poker, Pool, Truth, Texas, Landlord } from './games'
+import { Dinner } from './dinner'
 
 const activities = {
   pool: [
@@ -55,6 +58,13 @@ const activities = {
     'Truth or dare',
     '每人轮流抽一道题，可以随时跳过。',
     'Take turns drawing prompts. Skip any you like.',
+  ],
+  dinner: [
+    Utensils,
+    '是啊 吃什么',
+    'What’s for dinner?',
+    '发起饭搭子投票，添加菜名或餐厅，一起决定排练后去哪吃。',
+    'Start a dinner poll. Suggest a dish or restaurant and vote together after rehearsal.',
   ],
   duel: [
     Shuffle,
@@ -95,7 +105,8 @@ function useCreate() {
       return open('login')
     }
     if (['quiz', 'duel'].includes(kind)) return go(kind)
-    if (staticSite) return go('table/' + kind)
+    if (staticSite)
+      return ['music', 'dinner'].includes(kind) ? hostRoom(kind, track, movement) : go('table/' + kind)
     set(true)
     try {
       const r = await api('create', { kind, track, movement })
@@ -123,8 +134,9 @@ function Join() {
         required
         placeholder={t('输入房间号', 'Room ID')}
         value={code}
-        pattern="[A-Fa-f0-9]{10}"
-        onChange={(e) => set(e.target.value.split('/').pop().trim())}
+        aria-label={t('输入房间号', 'Room ID')}
+        pattern={staticSite ? '[A-Fa-f0-9]{16}' : '[A-Fa-f0-9]{10}'}
+        onChange={(e) => set(e.target.value.trim().split('/').pop().replace(/\s+/g, ''))}
       />
       <button className="btn slim outline">{t('加入房间', 'Join')}</button>
     </form>
@@ -137,11 +149,7 @@ export function Club() {
     <Page title={['线上俱乐部', 'Orchestra club']} photo="7095719" category="STO Club">
       <div className="spread clubTitle">
         <h2>{t('团员活动', 'Activities')}</h2>
-        {staticSite ? (
-          <small>{t('同屏试玩 · 可邀请身边的朋友轮流操作', 'Play locally on one shared screen')}</small>
-        ) : (
-          <Join />
-        )}
+        <Join />
       </div>
       <div className="activityGrid">
         {Object.entries(activities).map(([id, [Icon, zh, en, info, detail]], i) => (
@@ -153,17 +161,22 @@ export function Club() {
             <h3>{t(zh, en)}</h3>
             <p>
               {staticSite && id === 'music'
-                ? t('聆听本学期的排练曲目。', 'Listen to this semester’s repertoire.')
+                ? t(
+                    '独自聆听，或邀请朋友同步播放排练曲目。',
+                    'Listen solo or invite friends to sync the rehearsal playlist.',
+                  )
                 : t(info, detail)}
             </p>
             <span className="textlink">
-              {i < 5
-                ? staticSite
-                  ? t('同屏游戏', 'Play locally')
-                  : t('创建房间', 'Create room')
-                : id === 'music'
-                  ? t('进入音乐室', 'Music room')
-                  : t('开始游戏', 'Play')}
+              {id === 'dinner'
+                ? t('发起投票', 'Start poll')
+                : i < 5
+                  ? staticSite
+                    ? t('联机或同屏', 'Online or local')
+                    : t('创建房间', 'Create room')
+                  : id === 'music'
+                    ? t('进入音乐室', 'Music room')
+                    : t('开始游戏', 'Play')}
               <ArrowRight />
             </span>
           </button>
@@ -392,14 +405,28 @@ function Library({ room, play, part, clock }) {
             ))}
           </div>
         )}
-        {staticSite ? (
-          track.urls ? (
-            <audio key={i + '-' + m} controls preload="none" src={track.urls[m]} />
-          ) : (
-            <External href={'https://www.youtube.com/watch?v=' + track.video}>
-              {t('聆听演出', 'Listen on YouTube')}
-            </External>
-          )
+        {staticSite && !room ? (
+          <>
+            <div className="actions">
+              <button className="btn" onClick={() => create('music', i, m)}>
+                <Headphones />
+                {t('创建共听房间', 'Listen together')}
+              </button>
+              <small>
+                {t(
+                  '与朋友同步播放，房主需保持页面打开。',
+                  'Sync with friends. The host must keep this tab open.',
+                )}
+              </small>
+            </div>
+            {track.urls ? (
+              <audio key={i + '-' + m} controls preload="none" src={track.urls[m]} />
+            ) : (
+              <External href={'https://www.youtube.com/watch?v=' + track.video}>
+                {t('聆听演出', 'Listen on YouTube')}
+              </External>
+            )}
+          </>
         ) : room ? (
           <Player key={i + '-' + m} game={g} play={play} clock={clock} />
         ) : (
@@ -476,11 +503,9 @@ export function Music({ part }) {
   return (
     <Page category="Listening Room" title={['线上音乐室', 'Music room']} photo="4425015">
       <Library part={part} />
-      {!staticSite && (
-        <div className="subnav">
-          <Join />
-        </div>
-      )}
+      <div className="subnav">
+        <Join />
+      </div>
     </Page>
   )
 }
@@ -599,10 +624,103 @@ export function Room({ code }) {
         </div>
       </Page>
     )
+  return <RoomView room={room} uid={user.id} clock={clock.current} post={post} />
+}
+
+export function PeerRoom({ code }) {
+  const { t, notify } = useSite()
+  const [setup] = useState(() => takeHost(code))
+  const [attempt, retry] = useState(setup ? 1 : 0)
+  const [failure, fail] = useState('')
+  const [snapshot, show] = useState(null)
+  const link = useRef()
+  useEffect(() => {
+    if (!attempt) return
+    const session = connectRoom({
+      code,
+      setup,
+      onState: (state, clock) => show({ state, clock }),
+      onError: fail,
+      onNotice: (message) => notify(errorText(t, { message })),
+    })
+    link.current = session
+    function leavePage() {
+      session.close()
+      fail('ended')
+    }
+    window.addEventListener('pagehide', leavePage)
+    return () => {
+      window.removeEventListener('pagehide', leavePage)
+      session.close()
+    }
+  }, [attempt, code, setup])
+  if (!snapshot || failure)
+    return (
+      <Page title={['线上房间', 'Online room']} category="STO Club">
+        <div className="empty peerConnect">
+          <h3>
+            {failure
+              ? errorText(t, { message: failure })
+              : !attempt
+                ? t('邀请你加入房间', 'You are invited') + ' · ' + code
+                : setup
+                  ? t('正在创建房间…', 'Creating room…')
+                  : t('正在连接房主…', 'Connecting to host…')}
+          </h3>
+          {!attempt && (
+            <p>
+              {t(
+                '房间通过 PeerJS 和 WebRTC 连接。对方可能看到你的网络地址，请只加入信任的邀请。',
+                'Rooms use PeerJS and WebRTC. Your peer may see your IP address. Only accept trusted invitations.',
+              )}
+            </p>
+          )}
+          {(!attempt || failure) && (
+            <button
+              className="btn"
+              onClick={() => {
+                fail('')
+                show(null)
+                retry((n) => n + 1)
+              }}
+            >
+              {attempt ? t('重试', 'Retry') : t('加入房间', 'Join room')}
+            </button>
+          )}
+          <a href="#/club" className="textlink">
+            {t('返回俱乐部', 'Back to club')}
+          </a>
+        </div>
+      </Page>
+    )
+  const { state, clock } = snapshot
+  const name = (id) => t('玩家 ', 'Player ') + id
+  const room = {
+    ...state,
+    people: state.people.map((p) => ({ id: p.id, name: name(p.id) })),
+    chat: state.chat.map((m) => ({ name: name(m.id), text: m.text })),
+  }
+  function post(route, data) {
+    if (route === 'leave') {
+      link.current.close()
+      go(room.kind === 'music' ? 'music' : 'club')
+    } else link.current.send(route, data)
+  }
+  return <RoomView room={room} uid={state.uid} clock={clock} post={post} />
+}
+
+function RoomView({ room, uid, clock, post }) {
+  const { t } = useSite()
   const [Icon, zh, en] = activities[room.kind]
-  const Game = { pool: Pool, truth: Truth, poker: Poker, texas: Texas, landlord: Landlord, music: Library }[
-    room.kind
-  ]
+  const Game = {
+    pool: Pool,
+    truth: Truth,
+    poker: Poker,
+    texas: Texas,
+    landlord: Landlord,
+    music: Library,
+    dinner: Dinner,
+  }[room.kind]
   return (
     <div className="playPage">
       <div className="wrap">
@@ -613,20 +731,32 @@ export function Room({ code }) {
               {t(zh, en)}
             </h2>
             <small>
-              {t('房间号', 'Room ID')}　{code}
+              {t('房间号', 'Room ID')}　{room.id}
             </small>
           </div>
           <div className="actions">
-            <CopyLink />
+            <CopyLink value={location.origin + location.pathname + '#/room/' + room.id} />
             <button className="textlink" onClick={() => post('leave')}>
               <LogOut />
               {t('退出房间', 'Leave')}
             </button>
           </div>
         </div>
+        {staticSite && (
+          <p className="roomInfo">
+            {uid === 1
+              ? t(
+                  '你是房主（玩家 1）。请分享邀请链接并保持此页打开，刷新或离开会结束房间。',
+                  'You host as Player 1. Share the link and keep this tab open. Reloading or leaving ends the room.',
+                )
+              : t('你是玩家 ', 'You are Player ') +
+                uid +
+                t('。房主离开后房间将关闭。', '. The room closes when the host leaves.')}
+          </p>
+        )}
         <div className={'room ' + room.kind}>
           <div className="table">
-            <Game room={room} uid={user.id} clock={clock.current} play={(d) => post('play', d)} />
+            <Game room={room} uid={uid} clock={clock} play={(d) => post('play', d)} />
           </div>
           <Sidebar room={room} post={post} />
         </div>

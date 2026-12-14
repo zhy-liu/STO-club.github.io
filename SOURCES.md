@@ -15,6 +15,8 @@
 
 ## 美术与摄影
 
+首页的上海科技大学与上道书院双标识直接取自[上道书院官网](https://shangdao.shanghaitech.edu.cn/)页头的[校标](https://shangdao.shanghaitech.edu.cn/_upload/tpl/02/2f/559/template559/images/school_logo.svg)和[院标](https://shangdao.shanghaitech.edu.cn/_upload/tpl/02/2f/559/template559/images/logo.svg)。
+
 布局参考[上海交响乐团官网](https://www.shsymphony.cn/symphonypc/index.html#/zh-CN/pc)。STO 标志为本站临时字标。项目未采用为本站生成的图片。所有照片和现有头像均为便于展示而转存的 WebP，部分裁切。
 
 - 首页首屏使用[悉尼歌剧院音乐厅实拍](https://www.pexels.com/photo/37377494/)作为氛围配图，未将其标为本团演出。其他 Pexels 图片包含[大提琴](https://www.pexels.com/photo/4425015/)、[弦乐](https://www.pexels.com/photo/7095031/)、[管乐](https://www.pexels.com/photo/7576935/)、[打击乐](https://www.pexels.com/photo/12765353/)、[合奏](https://www.pexels.com/photo/7095718/)、[读谱](https://www.pexels.com/photo/7095719/)和[排练](https://www.pexels.com/photo/7095726/)。

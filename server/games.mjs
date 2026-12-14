@@ -1,8 +1,10 @@
 import { rack, simulate } from '../src/pool.mjs'
+import { cleanChoice, dinnerPicks, duplicateChoice } from '../src/food.js'
 
 import { randomInt, check, evaluate, shuffle, texas, landlord } from './cards.mjs'
-export const kinds = ['pool', 'poker', 'truth', 'music', 'texas', 'landlord']
+export const kinds = ['pool', 'poker', 'truth', 'music', 'texas', 'landlord', 'dinner']
 export function start(kind, first, track = 0) {
+  if (kind === 'dinner') return { options: dinnerPicks.map((dish) => dish.title[0]), votes: {} }
   if (kind === 'music') return { track, playing: false, position: 0, at: Date.now(), movement: 0 }
   if (kind === 'truth') return { turn: first, prompt: null, round: 1 }
   if (kind === 'pool') return { turn: first, balls: rack(), points: {}, until: 0 }
@@ -16,6 +18,22 @@ export function play(room, uid, data) {
   const next = () => ids[(ids.indexOf(uid) + 1) % ids.length]
   if (kind === 'texas') return texas(g, ids, uid, data)
   if (kind === 'landlord') return landlord(g, ids, uid, data)
+  if (kind === 'dinner') {
+    if (data.action === 'add') {
+      check(typeof data.text === 'string' && data.text.length <= 40 && g.options.length < 48)
+      const text = cleanChoice(data.text)
+      check(text && !duplicateChoice(g.options, text))
+      g.options.push(text)
+    } else {
+      check(data.action === 'vote')
+      if (data.index === null) delete g.votes[uid]
+      else {
+        check(Number.isInteger(data.index) && data.index >= 0 && data.index < g.options.length)
+        g.votes[uid] = data.index
+      }
+    }
+    return
+  }
   if (kind === 'music') {
     const { track, movement, position, playing } = data
     check(
@@ -91,6 +109,11 @@ export function play(room, uid, data) {
 }
 export function view(room, uid) {
   let game = room.game
+  if (room.kind === 'dinner') {
+    const counts = game.options.map(() => 0)
+    for (const { id } of room.people) if (game.votes[id] !== undefined) counts[game.votes[id]]++
+    game = { options: game.options, counts, choice: game.votes[uid] ?? null }
+  }
   if (game.hands) {
     const { deck, hands, ...open } = game
     if (game.phase === 'bid') delete open.bottom

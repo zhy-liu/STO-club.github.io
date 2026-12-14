@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { Page, Jump, External, Title, useSite, img, pad } from './common'
-import { tracks, sections, terms, roles, avatars, sources, history } from './data'
+import { tracks, sections, terms, roles, members, sources, history } from './data'
 
 const slides = [
   {
@@ -78,10 +78,70 @@ function GroupPhoto() {
 }
 
 export function Home() {
+  const hero = useRef(null)
   const { t, en } = useSite(),
     [index, select] = useState(0),
     [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     s = slides[index]
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const top = hero.current
+    const main = top.parentElement
+    const feature = main.querySelector('.feature')
+    const clamp = (n) => Math.min(1, Math.max(0, n))
+    let frame
+    function render() {
+      frame = 0
+      if (media.matches) return
+      const heroBox = top.getBoundingClientRect()
+      const featureBox = feature.getBoundingClientRect()
+      const progress = clamp(-heroBox.top / heroBox.height)
+      const passing = clamp((innerHeight - featureBox.top) / (innerHeight + featureBox.height))
+      top.style.setProperty('--scroll', progress.toFixed(4))
+      feature.style.setProperty('--pass', passing.toFixed(4))
+    }
+    function update() {
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+    // Scrolling stays native. Unobserved content is always visible.
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const { target, isIntersecting } of entries)
+                if (isIntersecting) {
+                  target.classList.remove('waiting')
+                  observer.unobserve(target)
+                }
+            },
+            { rootMargin: '0px 0px -3% 0px' },
+          )
+        : null
+    if (observer && !media.matches) {
+      main
+        .querySelectorAll('.block .heading,.cover,.leaders .person,.feature > div,.cards > *, .news > a')
+        .forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight * 0.95) return
+          el.style.setProperty(
+            '--delay',
+            Math.min(4, Array.from(el.parentNode.children).indexOf(el)) * 65 + 'ms',
+          )
+          el.classList.add('reveal', 'waiting')
+          observer.observe(el)
+        })
+    }
+    render()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    media.addEventListener('change', update)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      media.removeEventListener('change', update)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
   useEffect(() => {
     // Fetch the next slide during the current one, so slow connections don't leave a blank frame.
     const next = new Image()
@@ -104,7 +164,7 @@ export function Home() {
   }, [index, paused])
   return (
     <>
-      <section className={'hero slide' + index} aria-label={t('乐团精选', 'Highlights')}>
+      <section ref={hero} className={'hero slide' + index} aria-label={t('乐团精选', 'Highlights')}>
         <img
           key={s.photo}
           alt={
@@ -166,6 +226,24 @@ export function Home() {
               </div>
               <small>{pad(slides.length)}</small>
             </div>
+            <div className="institutions">
+              <a href="https://www.shanghaitech.edu.cn/" target="_blank" rel="noopener noreferrer">
+                <img
+                  src={import.meta.env.BASE_URL + 'assets/identity/shanghaitech.svg'}
+                  width="332"
+                  height="89"
+                  alt={t('上海科技大学', 'ShanghaiTech University')}
+                />
+              </a>
+              <a href="https://shangdao.shanghaitech.edu.cn/" target="_blank" rel="noopener noreferrer">
+                <img
+                  src={import.meta.env.BASE_URL + 'assets/identity/shangdao.svg'}
+                  width="250"
+                  height="89"
+                  alt={t('上海科技大学上道书院', 'Shangdao College')}
+                />
+              </a>
+            </div>
             <div className="arrows">
               <button
                 className="round"
@@ -190,8 +268,8 @@ export function Home() {
       </section>
       <section className="wrap block repertoire">
         <Title title={['本学期排练曲目', 'This semester’s repertoire']} category="Repertoire">
-          <a className="textlink" href="#/music">
-            {t('进入音乐室', 'Music room')}
+          <a className="textlink" href="#/observe">
+            {t('申请旁听排练', 'Attend a rehearsal')}
             <ArrowUpRight />
           </a>
         </Title>
@@ -477,9 +555,24 @@ export function Sections({ current }) {
           <p>
             {t('本届声部长', 'Section head')}　{t(...terms[0][i + 1])}
           </p>
-          <Jump to={'roster/' + current.id}>{t('查看声部成员', 'View section roster')}</Jump>
+          <Jump to="join">{t('加入我们', 'Join us')}</Jump>
         </article>
       </div>
+      <section className="sectionMembers">
+        <Title
+          category="Section members"
+          title={['声部成员 · ' + current.names.length, 'Members · ' + current.names.length]}
+        >
+          <Jump to="roster">{t('全团名册', 'Full roster')}</Jump>
+        </Title>
+        <small>
+          {t(
+            '以下昵称、头像和乐器分配均为示例。',
+            'Nicknames, avatars and instrument assignments are illustrative.',
+          )}
+        </small>
+        <MemberGrid items={members.filter((member) => member.section === current)} />
+      </section>
       <div className="subnav">
         {sections.map((s) => (
           <Jump to={s.id} key={s.id}>
@@ -489,7 +582,7 @@ export function Sections({ current }) {
       </div>
     </Page>
   ) : (
-    <Page title={['乐团声部', 'Sections']}>
+    <Page title={['乐团与成员', 'Sections & members']}>
       <SectionCards />
       <div className="subnav">
         <Jump to="roster">{t('全团名册', 'Roster')}</Jump>
@@ -497,28 +590,40 @@ export function Sections({ current }) {
     </Page>
   )
 }
+function MemberGrid({ items, showSection = false }) {
+  const { t } = useSite()
+  return (
+    <div className="people">
+      {items.map((p) => (
+        <div className="person" key={p.id}>
+          <img src={img('avatars/' + p.face)} alt="" loading="lazy" />
+          <div>
+            <h4>{t(...p.name)}</h4>
+            <small>
+              {showSection && t(...p.section.name) + ' · '}
+              {t(...p.instrument)}
+            </small>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 export function Roster({ part }) {
-  const { t, en } = useSite(),
+  const { t } = useSite(),
     [query, set] = useState('')
-  const items = sections
-    .filter((s) => !part || s.id === part)
-    .flatMap((s) =>
-      s.names.map((n, i) => ({
-        n,
-        name: t(n, s.aliases[i]),
-        section: s,
-        face: avatars[(i + 5 * sections.indexOf(s)) % avatars.length],
-        alias: s.aliases[i],
-      })),
-    )
-    .filter((p) => (p.alias + p.n).toLowerCase().includes(query.toLowerCase().trim()))
+  const items = members.filter(
+    (p) =>
+      (!part || p.section.id === part) &&
+      [...p.name, ...p.instrument].some((text) => text.toLowerCase().includes(query.trim().toLowerCase())),
+  )
   return (
     <Page title={['全团名册', 'Orchestra roster']} photo="master19">
       <div className="notice">
         <UsersRound />
         {t(
-          '名册预览 · 以下 45 个昵称与虚拟头像均为示例，正式名单待公布。',
-          'Roster preview · All 45 nicknames and avatars are placeholders.',
+          '名册预览 · 45 位成员的昵称、头像和乐器分配均为示例。',
+          'Roster preview · All 45 names, avatars and instrument assignments are examples.',
         )}
       </div>
       <div className="filters">
@@ -532,24 +637,14 @@ export function Roster({ part }) {
         <label className="search">
           <Search size={17} />
           <input
-            placeholder={t('搜索昵称', 'Find a member')}
+            placeholder={t('搜索昵称或乐器', 'Name or instrument')}
             value={query}
             onChange={(e) => set(e.target.value)}
           />
         </label>
       </div>
-      <div className="people">
-        {items.map((p) => (
-          <div className="person" key={p.n}>
-            <img src={img('avatars/' + p.face)} alt="" loading="lazy" />
-            <div>
-              <h4>{p.name}</h4>
-              <small>{p.section.name[en ? 1 : 0]}</small>
-            </div>
-          </div>
-        ))}
-      </div>
-      {!items.length && <p>{t('未找到匹配的昵称', 'No matches found')}</p>}
+      <MemberGrid items={items} showSection />
+      {!items.length && <p>{t('未找到匹配的成员', 'No matches found')}</p>}
     </Page>
   )
 }

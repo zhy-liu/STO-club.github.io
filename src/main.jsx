@@ -6,7 +6,9 @@ import { Account, Admin, Locked, Login } from './account'
 import { Table } from './static-play'
 import { staticSite, api, Context, useSite, Page } from './common'
 import { sections } from './data'
-import { Club, Room, Music } from './rooms'
+import { Club, Room, Music, PeerRoom } from './rooms'
+import { Booking } from './booking'
+import { Questionnaire } from './forms'
 import { Research } from './research'
 import { Duel, Quiz } from './duel'
 import '@fontsource/noto-serif-sc/500.css'
@@ -23,18 +25,17 @@ const navigation = [
       ['about', '乐团简介', 'About'],
       ['conductor', '乐团指挥', 'Conductor'],
       ['history', '乐团历史', 'History'],
+      ['sections', '乐团与成员', 'Sections & members'],
+      ['roster', '全团名册', 'Roster'],
+      ...sections.map((s) => [s.id, ...s.name]),
     ],
   ],
-  [
-    'sections',
-    '声部与成员',
-    'Sections',
-    [['roster', '全团名册', 'Roster'], ...sections.map((s) => [s.id, ...s.name])],
-  ],
   ['music', '音乐室', 'Music room'],
-  ['club', '线上俱乐部', 'Club'],
+  ['club', '线上俱乐部', 'Online club'],
+  ['offline', '线下俱乐部', 'Outings'],
   ['affairs', '团务信息', 'Affairs'],
-  ['research', '学习科研', 'Research'],
+  ['plaza', '广场', 'Community'],
+  ['join', '加入我们', 'Join us'],
 ]
 function Brand() {
   return (
@@ -85,6 +86,7 @@ function Header({ path, toggleLanguage, theme, toggleTheme }) {
               className={
                 'navitem ' +
                 (id === path ||
+                (id === 'plaza' && ['booking', 'research'].includes(path)) ||
                 links?.some((l) => l[0] === path) ||
                 (id === 'club' && ['room', 'duel', 'quiz', 'table'].includes(path))
                   ? 'active'
@@ -138,9 +140,9 @@ function Header({ path, toggleLanguage, theme, toggleTheme }) {
             {t('EN', '中')}
           </button>
           {user ? (
-            <a className="login" aria-label={t('个人主页', 'Profile')} href="#/account">
+            <a className="login" title={user.name} aria-label={t('个人中心', 'My account')} href="#/account">
               <UserRound />
-              {user.name}
+              {t('个人中心', 'My account')}
             </a>
           ) : (
             <button
@@ -177,7 +179,8 @@ function Footer() {
         <div className="footnav">
           <a href="#/history">{t('乐团历史', 'History')}</a>
           <a href="#/roster">{t('全团名册', 'Roster')}</a>
-          <a href="#/research">{t('学习科研', 'Research')}</a>
+          <a href="#/plaza">{t('广场', 'Community')}</a>
+          <a href="#/feedback">{t('意见反馈', 'Feedback')}</a>
           <button
             onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}
             className="round"
@@ -198,17 +201,21 @@ function Route({ path, part }) {
   if (path === 'roster') return <Roster part={part} />
   if (path === 'sections' || sections.some((s) => s.id === path))
     return <Sections current={sections.find((s) => s.id === path)} />
+  if (['join', 'observe', 'feedback'].includes(path))
+    return <Questionnaire kind={path === 'join' ? 'apply' : path} />
   if (path === 'music') return <Music part={part} />
   if (path === 'club') return <Club />
   if (user === undefined) return null
   if (!user) return <Locked />
   if (staticSite && path === 'table') return <Table kind={part} />
   if (!staticSite && path === 'admin' && user.admin) return <Admin />
+  if (path === 'booking') return <Booking />
   if (path === 'account') return <Account />
   if (path === 'duel') return <Duel part={part} />
   if (path === 'quiz') return <Quiz />
-  if (!staticSite && path === 'room') return <Room code={part} />
-  if (path === 'research') return <Research part={part} />
+  if (path === 'room') return staticSite ? <PeerRoom code={part} /> : <Room code={part} />
+  if (path === 'plaza' || path === 'research') return <Research part={part} />
+  if (path === 'offline') return <Research part={part} offline />
   if (path === 'affairs')
     return <Page title={['团务信息', 'Orchestra affairs']} category="Orchestra Affairs" />
   return <Home />

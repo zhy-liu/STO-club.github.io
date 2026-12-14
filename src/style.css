@@ -1407,3 +1407,282 @@ form p {
 .support .textlink:hover {
   color: white;
 }
+
+/* The two original white wordmarks share a baseline on all three slides. */
+.institutions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  filter: drop-shadow(0 2px 6px #0008);
+}
+.institutions a + a {
+  border-left: 1px solid #fff6;
+  padding-left: 18px;
+}
+.institutions img {
+  height: clamp(32px, 2.8vw, 46px);
+  width: auto;
+  object-fit: contain;
+}
+@media (max-width: 800px) {
+  .institutions {
+    position: absolute;
+    bottom: calc(100% + 18px);
+    left: 0;
+    gap: 12px;
+  }
+  .institutions a + a {
+    padding-left: 12px;
+  }
+  .institutions img {
+    height: 29px;
+  }
+  .heroInner {
+    padding-bottom: 44px;
+  }
+}
+@media (min-width: 1151px) and (max-width: 1500px) {
+  nav {
+    gap: 1.5vw;
+  }
+  :lang(en) nav {
+    gap: 1.15vw;
+    font-size: 14px;
+  }
+  .bar {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroPhoto {
+    transform: translateY(calc(var(--scroll, 0) * 21%)) scale(calc(1 + var(--scroll, 0) * 0.13));
+  }
+  .heroInner {
+    transform: translateY(calc(var(--scroll, 0) * 5%));
+  }
+  .heroCopy {
+    translate: 0 calc(var(--scroll, 0) * -18%);
+  }
+  .reveal {
+    transition:
+      opacity 0.72s ease var(--delay),
+      translate 0.8s cubic-bezier(0.18, 0.74, 0.19, 1) var(--delay),
+      color 0.2s;
+  }
+  .reveal.waiting:not(:focus-within) {
+    opacity: 0;
+    translate: 0 34px;
+  }
+  .feature .group-photo {
+    transform: translateY(calc((0.5 - var(--pass, 0.5)) * 10%)) scale(calc(0.93 + var(--pass, 0.5) * 0.12));
+  }
+}
+.accountName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.footnav {
+  flex-wrap: wrap;
+}
+.profile > article p {
+  margin: 14px 0;
+}
+.sectionMembers {
+  border-top: 1px solid var(--line);
+  padding-top: 42px;
+  margin-top: 54px;
+  scroll-margin-top: 28px;
+}
+.sectionMembers .heading {
+  margin-bottom: 18px;
+}
+.people .person img {
+  flex: none;
+}
+.people .person > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.joinLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.36fr);
+  gap: clamp(30px, 5vw, 85px);
+}
+.formPanel {
+  border: 1px solid var(--line);
+  padding: clamp(20px, 2.4vw, 42px);
+  background: var(--surface);
+  min-width: 0;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.formGrid[hidden] {
+  display: none;
+}
+.formGrid label {
+  min-width: 0;
+  align-content: start;
+}
+.formGrid .wide {
+  grid-column: 1/-1;
+}
+.formGrid textarea {
+  resize: vertical;
+}
+.formGrid input,
+.formGrid select,
+.formGrid textarea {
+  background: var(--paper);
+  max-width: 100%;
+}
+.formGrid .actions {
+  margin-top: 6px;
+}
+.formPanel p {
+  margin-bottom: 18px;
+}
+.formPanel summary {
+  cursor: pointer;
+}
+.answers {
+  margin: 22px 0;
+}
+.answers div {
+  display: grid;
+  grid-template-columns: minmax(95px, 28%) 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.answers dt {
+  color: var(--muted);
+}
+.answers dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.expenses .formPanel,
+.noExpenses {
+  margin-top: 20px;
+}
+.expenseRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.expenseRow h4 {
+  margin-top: 6px;
+}
+.expenses .heading {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.notice.policy {
+  border-left: 3px solid var(--accent);
+  padding: 20px 24px;
+}
+.policy b {
+  display: block;
+  color: var(--accent);
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+a.policy {
+  margin-bottom: 24px;
+}
+a.policy:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.bookings {
+  margin-top: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bookingRow {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.bookingRow p {
+  overflow-wrap: anywhere;
+}
+.bookingRow button {
+  flex: none;
+}
+.bookings h3 {
+  font-size: 22px;
+}
+.bookings h3 + p,
+.noExpenses {
+  color: var(--muted);
+}
+.bookings > div > p {
+  padding-top: 24px;
+}
+@media (max-width: 960px) {
+  .joinLayout,
+  .bookings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 690px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .formGrid input,
+  .formGrid select,
+  .formGrid textarea {
+    font-size: 16px;
+  }
+  .expenseRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .sectionMembers {
+    padding-top: 28px;
+    margin-top: 36px;
+  }
+  .formPanel .btn {
+    white-space: normal;
+  }
+  .people .person {
+    gap: 8px;
+  }
+  .footnav {
+    row-gap: 10px;
+  }
+}
+.drop a[href='#/sections'] {
+  border-top: 1px solid #ffffff38;
+  margin-top: 6px;
+  padding-top: 15px;
+}
+.drop {
+  max-height: calc(100svh - var(--head));
+  overflow: auto;
+}
+.bookingNote {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+}
+@media (max-width: 460px) {
+  .repertoire .heading {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .repertoire .heading > .textlink {
+    white-space: nowrap;
+  }
+}

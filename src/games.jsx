@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { staticSite, useSite } from './common'
+import { useSite } from './common'
 import { pockets, simulate } from './pool.mjs'
 const prompts = {
   truth: [
@@ -55,7 +55,7 @@ export function Truth({ room, uid, play }) {
         </div>
       )}
       <p>
-        {staticSite
+        {!room.id
           ? t('当面回答，或直接跳过。', 'Answer aloud or pass.')
           : t('在房间聊天里回答，或直接跳过。', 'Answer in the chat, or pass.')}
       </p>
@@ -254,7 +254,7 @@ export function Pool({ room, uid, play, clock }) {
   }
   const best = Math.max(...room.people.map((p) => g.points[p.id] || 0))
   return (
-    <div>
+    <div className="poolPanel">
       <div className="spread score">
         {room.people.map((p) => (
           <b key={p.id}>
@@ -267,7 +267,11 @@ export function Pool({ room, uid, play, clock }) {
         ref={canvas}
         width={1696}
         height={896}
-        onPointerDown={point}
+        aria-label={t('台球桌，点击或拖动瞄准', 'Pool table. Tap or drag to aim.')}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          point(e)
+        }}
         onPointerMove={(e) => {
           if (e.buttons) point(e)
         }}

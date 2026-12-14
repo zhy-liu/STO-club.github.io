@@ -100,6 +100,11 @@ export function Jump({ to, children }) {
   )
 }
 export const errors = {
+  slot: ['请选择未来的时段，结束时间须晚于开始时间', 'Choose a future time with the end after the start.'],
+  conflict: [
+    '时段与已有预约重叠，请选择其他时段',
+    'This slot overlaps another booking. Choose another time.',
+  ],
   cards: ['牌型无效或未超过上一手', 'Invalid hand or too low'],
   domain: ['请使用 @shanghaitech.edu.cn 邮箱', 'Use an @shanghaitech.edu.cn address'],
   password: ['密码需为 8 至 128 位', 'Use 8 to 128 characters'],
@@ -115,6 +120,11 @@ export const errors = {
   mail: ['尚未配置邮件服务', 'Mail service unavailable'],
   busy: ['本局已开始，请在下一局加入', 'Round in progress. Join after this hand.'],
   full: ['房间已满', 'Room full'],
+  connection: [
+    '联机失败，请检查网络或换一个网络重试。',
+    'Could not connect. Check your network or try another connection.',
+  ],
+  ended: ['房主已离开或连接已断开。', 'The host left or the connection was lost.'],
   gone: ['房间不存在或已关闭', 'Room not found or expired'],
   invalidAction: ['当前无法操作，请查看轮次', 'Check whose turn it is.'],
   invalid: ['操作未完成，请检查输入或网络', 'Check the input and your connection.'],

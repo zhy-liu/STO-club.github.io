@@ -68,6 +68,45 @@ test('local mail, review, login, forum ownership and disabling an account', asyn
   assert.equal((await member('board', { board: 1 })).rows.length, 0)
   await admin('board', { board: 0, action: 'remove', id: row.id })
   assert.equal((await member('board', { board: 0 })).rows.length, 0)
+  await member('board', { ...post, board: 6, parent: -8 })
+  await assert.rejects(member('board', { ...post, board: 9, parent: -8 }), /invalid/)
+  await member('board', { ...post, board: 9, parent: -11 })
+  await assert.rejects(member('board', { ...post, board: 7, tier: 'unknown' }), /invalid/)
+  const dish = { ...post, board: 7, tier: '夯', title: 'Soup', body: '' }
+  await member('board', dish)
+  assert.equal((await admin('board', { board: 7 })).rows[0].tier, dish.tier)
+  assert.equal((await admin('board', { board: 8 })).rows.length, 0)
+
+  const day = '2099-01-01'
+  const slot = { day, from: '18:00', to: '19:00', action: 'book', program: 'Trio' }
+  await assert.rejects(guest('bookings', slot), /auth/)
+  const {
+    rows: [booking],
+  } = await member('bookings', slot)
+  assert.equal(booking.program, 'Trio')
+  assert.equal((await admin('bookings', { day })).rows[0].program, null)
+  await assert.rejects(admin('bookings', { ...slot, from: '18:59' }), /conflict/)
+  await admin('bookings', { ...slot, from: '19:00', to: '20:00' })
+  const cancel = { action: 'cancel', day, id: booking.id }
+  await assert.rejects(admin('bookings', cancel), /forbidden/)
+  assert.equal((await member('bookings', cancel)).rows.length, 1)
+
+  await assert.rejects(
+    guest('feedback', { topic: 'UI', area: 'Home', rating: '9', suggestion: 'Test' }),
+    /invalid/,
+  )
+  await guest('feedback', { topic: 'UI', area: 'Home', rating: '5', suggestion: 'Test' })
+  await guest('apply', { name: 'Demo', grade: '1', college: 'School', instrument: 'Oboe', years: '1.5' })
+  const visit = { name: 'Example', email: 'demo@example.org', visitDay: day, visitors: '2', piece: 'Jupiter' }
+  await assert.rejects(guest('observe', { ...visit, visitDay: '2099-02-30' }), /invalid/)
+  await guest('observe', visit)
+  await assert.rejects(member('applications'), /forbidden/)
+  const { rows: responses } = await admin('applications')
+  assert.deepEqual(
+    responses.map((r) => r.kind),
+    ['observe', 'apply', 'feedback'],
+  )
+  assert.equal(responses[0].entry.piece, 'Jupiter')
   await admin('review', { id, status: 'disabled' })
   await assert.rejects(member('board', { board: 0 }), /auth/)
 })

@@ -1,3 +1,5 @@
+import { bookingSlot, shanghaiDay } from '../src/bookings.js'
+import { foodTier, sampleReply, validBoard } from '../src/boards.js'
 import { DatabaseSync } from 'node:sqlite'
 import { promisify } from 'node:util'
 import { scrypt, randomBytes, randomInt, timingSafeEqual, createHash } from 'node:crypto'
@@ -20,11 +22,16 @@ export async function authStore(path, local) {
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
       password TEXT NOT NULL,email TEXT UNIQUE,admin INTEGER DEFAULT 0,status TEXT NOT NULL,composer TEXT,created INTEGER);
     CREATE TABLE IF NOT EXISTS sessions(key TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
-    CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,board INTEGER,parent INTEGER,title TEXT,body TEXT,created INTEGER);
+    CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,board INTEGER,parent INTEGER,title TEXT,body TEXT,created INTEGER,tier TEXT);
+    CREATE TABLE IF NOT EXISTS bookings(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER NOT NULL,day TEXT NOT NULL,begin_at TEXT NOT NULL,end_at TEXT NOT NULL,program TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS booking_day ON bookings(day,begin_at,end_at);
+    CREATE TABLE IF NOT EXISTS responses(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,entry TEXT NOT NULL,created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,code TEXT,expires INTEGER,tries INTEGER);
   `)
   const run = (sql, ...p) => db.prepare(sql).run(...p)
   const get = (sql, ...p) => db.prepare(sql).get(...p)
+  if (!get("SELECT 1 FROM pragma_table_info('posts') WHERE name='tier'"))
+    db.exec('ALTER TABLE posts ADD COLUMN tier TEXT')
   const fields = 'id,name,email,status,admin,composer,created'
   if (!get('SELECT id FROM users WHERE admin=1')) {
     const initial = process.env.ADMIN_PASSWORD || (local ? token().slice(0, 20) : '')
@@ -100,6 +107,40 @@ export async function authStore(path, local) {
           (process.env.SECURE_COOKIE === '1' ? '; Secure' : ''),
       )
     if (route === 'me') return { user, localMail: local && !mailer }
+    if (route === 'apply' || route === 'feedback' || route === 'observe') {
+      rate(ip + 'questionnaire', 8)
+      const fields =
+        route === 'apply'
+          ? {
+              name: 50,
+              grade: 40,
+              college: 100,
+              instrument: 60,
+              years: 6,
+              availability: 120,
+              experience: 1000,
+            }
+          : route === 'observe'
+            ? { name: 50, email: 160, visitDay: 10, visitors: 2, piece: 150, note: 500 }
+            : { topic: 50, area: 60, rating: 1, suggestion: 480 }
+      const entry = {}
+      for (const [key, max] of Object.entries(fields)) {
+        const value = d[key] ?? ''
+        ensure(typeof value === 'string' && value.length <= max)
+        entry[key] = value.trim()
+        if (!['availability', 'experience', 'note'].includes(key)) ensure(entry[key])
+      }
+      if (route === 'feedback') ensure(/^[1-5]$/.test(entry.rating))
+      else if (route === 'observe') {
+        const start = Date.parse(entry.visitDay + 'T00:00:00+08:00')
+        ensure(
+          Number.isFinite(start) && shanghaiDay(start) === entry.visitDay && entry.visitDay >= shanghaiDay(),
+        )
+        ensure(/^[1-9]\d?$/.test(entry.visitors) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email))
+      } else ensure(/^\d+(\.\d+)?$/.test(entry.years) && Number(entry.years) <= 100)
+      run('INSERT INTO responses(kind,entry,created) VALUES(?,?,?)', route, JSON.stringify(entry), Date.now())
+      return {}
+    }
     if (route === 'login') {
       rate(ip + 'login', 25)
       ensure(typeof d.password === 'string' && d.password.length <= 128)
@@ -165,29 +206,63 @@ export async function authStore(path, local) {
       return {}
     }
     ensure(user, 'auth')
+    if (route === 'bookings') {
+      ensure(typeof d.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.day))
+      if (d.action === 'book') {
+        const { day, from, to, program } = bookingSlot(d)
+        const result = run(
+          `INSERT INTO bookings(uid,day,begin_at,end_at,program)
+          SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE day=? AND begin_at<? AND end_at>?)`,
+          user.id,
+          day,
+          from,
+          to,
+          program,
+          day,
+          to,
+          from,
+        )
+        ensure(result.changes === 1, 'conflict')
+      } else if (d.action === 'cancel') {
+        ensure(Number.isInteger(d.id))
+        ensure(
+          run('DELETE FROM bookings WHERE id=? AND uid=? AND day=?', d.id, user.id, d.day).changes === 1,
+          'forbidden',
+        )
+      }
+      const rows = db
+        .prepare(
+          `SELECT id,begin_at AS "from",end_at AS "to",uid=? AS mine,
+        CASE WHEN uid=? THEN program END AS program FROM bookings WHERE day=? ORDER BY begin_at`,
+        )
+        .all(user.id, user.id, d.day)
+      return { rows }
+    }
     if (route === 'board') {
       const { board, action, parent, id } = d
-      ensure(Number.isInteger(board) && board >= 0 && board < 6)
+      ensure(validBoard(board))
       if (action === 'publish') {
         rate('post' + user.id, 12)
         const title = String(d.title || '').trim(),
           body = String(d.body || '').trim()
-        ensure(body && body.length <= 1800)
+        const tier = foodTier(board, parent, d.tier)
+        ensure((tier || body) && body.length <= 1800)
         if (parent === null) ensure(title && title.length <= 90)
         else
           ensure(
             Number.isInteger(parent) &&
-              (parent === -board - 1 ||
+              (sampleReply(board, parent) ||
                 get('SELECT 1 FROM posts WHERE id=? AND board=? AND parent IS NULL', parent, board)),
           )
         run(
-          'INSERT INTO posts(uid,board,parent,title,body,created) VALUES(?,?,?,?,?,?)',
+          'INSERT INTO posts(uid,board,parent,title,body,created,tier) VALUES(?,?,?,?,?,?,?)',
           user.id,
           board,
           parent,
           parent === null ? title : null,
           body,
           Date.now(),
+          tier,
         )
       } else if (action === 'remove') {
         ensure(Number.isInteger(id) && id > 0)
@@ -217,6 +292,10 @@ export async function authStore(path, local) {
       return { user: { ...user, composer: String(d.composer) } }
     }
     ensure(user.admin, 'forbidden')
+    if (route === 'applications') {
+      const rows = db.prepare('SELECT * FROM responses ORDER BY id DESC').all()
+      return { rows: rows.map((row) => ({ ...row, entry: JSON.parse(row.entry) })) }
+    }
     if (route === 'add') {
       ensure(Array.isArray(d.list) && d.list.length && d.list.length <= 100)
       const names = new Set(),

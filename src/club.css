@@ -155,6 +155,7 @@
 }
 .room .table,
 .room aside {
+  min-width: 0;
   background: var(--surface);
   padding: clamp(20px, 2vw, 36px);
   border: 1px solid var(--line);
@@ -214,15 +215,21 @@
   flex: 1;
   min-width: 100px;
 }
-.pool canvas {
+.poolPanel canvas {
   width: 100%;
+  max-width: 100%;
+  height: auto;
   display: block;
   cursor: crosshair;
-  margin: 20px 0;
+  margin: 14px 0;
   border-radius: 12px;
   touch-action: none;
 }
-.score {
+.poolPanel .score {
+  margin-top: 8px;
+  flex-wrap: nowrap;
+  overflow-wrap: anywhere;
+  text-align: center;
   justify-content: space-around;
   font: 500 20px var(--serif);
 }
@@ -259,7 +266,7 @@
   margin-bottom: 18px;
 }
 .pokerPanel p,
-.pool p {
+.poolPanel p {
   font-size: 14px;
 }
 .pokerPanel .actions {
@@ -676,4 +683,427 @@
 .library audio {
   width: 100%;
   max-width: 470px;
+}
+.localPool {
+  padding-top: calc(var(--head) + 20px);
+}
+.localPool > .wrap {
+  max-width: clamp(560px, calc((100svh - 350px) * 1.89), 960px);
+}
+.localPool .roomTitle {
+  margin-bottom: 18px;
+}
+.localPool .table {
+  padding: clamp(12px, 2vw, 22px);
+}
+.poolControls {
+  margin: 14px 0;
+}
+.poolControls input {
+  margin-inline: 0;
+}
+.previewInfo {
+  display: block;
+  margin-top: 14px;
+}
+@media (max-width: 620px) {
+  .poolControls {
+    gap: 12px;
+  }
+  .poolControls .btn {
+    padding-inline: 14px;
+    min-height: 42px;
+  }
+  .poolPanel .score {
+    font-size: 16px;
+  }
+  .poolPanel canvas {
+    margin-block: 10px;
+    border-radius: 6px;
+  }
+  .boards {
+    row-gap: 4px;
+    margin-bottom: 24px;
+  }
+}
+.sameDevice {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--muted);
+  width: min(100%, 440px);
+}
+.sameDevice::before,
+.sameDevice::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.roomInfo {
+  margin: -8px 0 18px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.library audio {
+  margin-top: 16px;
+}
+.peerConnect h3,
+.roomTitle small {
+  overflow-wrap: anywhere;
+}
+.peerConnect p {
+  max-width: 510px;
+}
+.join {
+  width: 100%;
+}
+.room.pool .table {
+  padding: clamp(12px, 1.5vw, 22px);
+}
+.room.pool .poolPanel {
+  margin-inline: auto;
+  max-width: clamp(480px, calc((100svh - 417px) * 1.89), 100%);
+}
+@media (max-width: 620px) {
+  .roomTitle .actions {
+    gap: 10px;
+  }
+  .roomTitle .actions .btn {
+    gap: 6px;
+  }
+  .roomTitle .actions .textlink {
+    gap: 5px;
+  }
+  .localTable .empty {
+    padding: 24px 0;
+    gap: 18px;
+  }
+  .localTable .empty .actions {
+    gap: 10px;
+  }
+  .localTable .empty .actions .btn {
+    padding-inline: 15px;
+  }
+}
+
+.outings {
+  display: grid;
+  grid-template-columns: clamp(205px, 20vw, 288px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 90px);
+}
+.outingMenu {
+  position: sticky;
+  top: 24px;
+  border-top: 1px solid var(--line);
+}
+.outingMenu a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 16px;
+  font: 500 17px/1.5 var(--serif);
+  border-bottom: 1px solid var(--line);
+}
+.outingMenu a:hover,
+.outingMenu a[aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.outingMenu a[aria-current] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.outingMenu small {
+  display: none;
+}
+.discussion .post label {
+  display: grid;
+  gap: 8px;
+}
+.discussion .post fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tiers legend {
+  margin-bottom: 8px;
+}
+.tiers label {
+  position: relative;
+  cursor: pointer;
+}
+.tiers input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  margin: 0;
+  height: 100%;
+}
+.tiers span {
+  padding: 6px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.tiers input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tiers input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.foodBoard {
+  margin-top: 28px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.tierRow {
+  display: grid;
+  grid-template-columns: clamp(92px, 9vw, 140px) 1fr;
+  min-height: 92px;
+}
+.tierRow + .tierRow {
+  border-top: 1px solid var(--line);
+}
+.tierRow > h4 {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 19px;
+  padding: 8px;
+  text-align: center;
+}
+.tier0 > h4 {
+  background: #893d38;
+}
+.tier1 > h4 {
+  background: #b75a31;
+}
+.tier2 > h4 {
+  background: #e6bf77;
+  color: #39250c;
+}
+.tier3 > h4 {
+  background: #a9bfa8;
+  color: #253528;
+}
+.tier4 > h4 {
+  background: #5b6976;
+}
+.tierRow > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 18px 26px;
+  min-width: 0;
+}
+.tierRow article {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tierRow article p {
+  white-space: pre-wrap;
+  margin: 5px 0;
+}
+.tierRow small,
+.tierRow .textlink {
+  color: var(--muted);
+  font-size: 13px;
+}
+.tierRow .textlink:hover {
+  color: var(--accent);
+}
+@media (max-width: 800px) {
+  .outings {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 18px;
+  }
+  .outingMenu a {
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 4px;
+  }
+  .outingMenu span {
+    display: none;
+  }
+  .outingMenu small {
+    display: block;
+    font-size: 14px;
+  }
+  .tierRow {
+    grid-template-columns: 68px 1fr;
+    min-height: 78px;
+  }
+  .tierRow > h4 {
+    font-size: 15px;
+    padding: 3px;
+  }
+  .tierRow > div {
+    padding: 12px;
+  }
+  .outings .discussion > .spread,
+  .tierRow .spread {
+    flex-wrap: wrap;
+  }
+  .outings .post .inline {
+    flex-wrap: wrap;
+  }
+  .outings .post {
+    padding: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .outings {
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .outingMenu small {
+    font-size: 13px;
+  }
+  .outings .btn.slim {
+    padding: 0 10px;
+    gap: 4px;
+  }
+  .outings .spread {
+    gap: 8px;
+  }
+  .outings .actions {
+    gap: 8px;
+  }
+  .outings .post {
+    padding: 12px;
+  }
+  .outings .post h3 {
+    font-size: 18px;
+  }
+  .outings .post .btn,
+  .outings .post input,
+  .outings .post textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .outings .tiers span {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  .tierRow {
+    grid-template-columns: 58px 1fr;
+  }
+  .tierRow > h4 {
+    font-size: 14px;
+  }
+  .tierRow > div {
+    padding: 9px;
+  }
+  .tierRow .spread {
+    gap: 4px;
+  }
+}
+
+.dinnerPoll h2 {
+  margin: 6px 0 12px;
+}
+.dinnerPoll p,
+.dinnerPoll small {
+  color: var(--muted);
+}
+.dinnerPoll form {
+  margin: 26px 0 34px;
+}
+.dinnerPoll input {
+  min-width: 0;
+}
+.dinnerPoll form button {
+  min-height: 48px;
+}
+.voteSummary {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.voteSummary b {
+  color: var(--accent);
+}
+.voteOption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px 22px;
+  padding: 20px 0;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+.voteOption strong {
+  font: 500 19px/1.55 var(--serif);
+  overflow-wrap: anywhere;
+}
+.voteOption small {
+  display: block;
+  margin-top: 4px;
+}
+.voteCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 14px;
+}
+.voteAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  padding: 7px 14px;
+  font-size: 14px;
+}
+.voteAction svg {
+  width: 17px;
+  height: 17px;
+}
+.voteOption:hover .voteAction,
+.voteOption[aria-pressed='true'] .voteAction {
+  background: var(--ink);
+  color: var(--paper);
+}
+.voteBar {
+  grid-column: 1/-1;
+  height: 5px;
+  background: var(--tint);
+}
+.voteBar i {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.35s ease;
+}
+@media (max-width: 620px) {
+  .voteOption {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .voteOption > span:first-child {
+    grid-column: 1/-1;
+  }
+  .dinnerPoll form {
+    gap: 8px;
+  }
+  .dinnerPoll input {
+    padding-inline: 9px;
+    font-size: 16px;
+  }
+  .dinnerPoll form .btn {
+    padding-inline: 10px;
+  }
+  .voteOption strong {
+    font-size: 17px;
+  }
 }

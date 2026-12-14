@@ -76,6 +76,7 @@ export const roles = [
 export const sections = [
   {
     id: 'strings',
+    seats: [10, 4, 4, 2],
     name: ['弦乐声部', 'Strings'],
     photo: '7095031',
     honor: [],
@@ -100,6 +101,7 @@ export const sections = [
   },
   {
     id: 'winds',
+    seats: [3, 2, 3, 2, 3, 3, 3, 1],
     name: ['管乐声部', 'Winds'],
     photo: '7576935',
     honor: [],
@@ -128,6 +130,7 @@ export const sections = [
   },
   {
     id: 'percussion',
+    seats: [1, 1, 1, 1, 1, 0],
     name: ['打击乐声部', 'Percussion'],
     photo: '12765353',
     honor: [],
@@ -148,6 +151,19 @@ export const sections = [
   },
 ]
 export const avatars = [11, 9, 1, 6, 0, 7, 14, 22, 24, 35, 13, 17, 18, 19]
+// Each seat count corresponds to the instrument at the same index above.
+export const members = sections.flatMap((section, group) => {
+  const instruments = section.instruments.flatMap((instrument, index) =>
+    Array(section.seats[index]).fill(instrument),
+  )
+  return section.names.map((name, index) => ({
+    id: section.id + '-' + index,
+    name: [name, section.aliases[index]],
+    section,
+    instrument: instruments[index],
+    face: avatars[(index + 5 * group) % avatars.length],
+  }))
+})
 export const tracks = [
   {
     name: ['第五交响曲', 'Symphony No. 5'],
