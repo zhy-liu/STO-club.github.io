@@ -32,3 +32,9 @@ export const composers = [
   { id: 165, name: '小约翰·施特劳斯', en: 'Johann Strauss Jr', dates: '1825–1899', era: 2 },
   { id: 2, name: '布鲁克纳', en: 'Anton Bruckner', dates: '1824–1896', era: 2 },
 ]
+
+// The first two entries are on screen. The rest are challengers in their original draw order.
+export function advanceDuel(queue, winner) {
+  if (queue.length < 2 || (winner !== queue[0] && winner !== queue[1])) return queue
+  return [winner, ...queue.slice(2)]
+}

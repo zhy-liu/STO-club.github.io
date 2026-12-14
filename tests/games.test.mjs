@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { start, view, play } from '../server/games.mjs'
 import { bestHand, evaluate, pattern, beats } from '../server/cards.mjs'
 import { simulate, rack } from '../src/pool.mjs'
-import { composers } from '../src/composers.js'
+import { advanceDuel, composers } from '../src/composers.js'
 import { existsSync } from 'node:fs'
 function room(kind, n = 3) {
   return { kind, game: start(kind, 1), people: Array.from({ length: n }, (_, i) => ({ id: i + 1 })) }
@@ -136,4 +136,21 @@ test('32 distinct profiles with local portraits', () => {
     [8, 8, 16],
   )
   for (const c of composers) assert(existsSync('public/assets/composers/' + c.id + '.webp'))
+})
+test('composer showdown keeps the winner against one new challenger until one remains', () => {
+  for (const size of [4, 8, 16, 32]) {
+    const lineup = Array.from({ length: size }, (_, i) => i)
+    for (const strategy of ['left', 'right', 'alternate']) {
+      let queue = lineup
+      assert.deepEqual(advanceDuel(queue, size - 1), lineup)
+      let winner = lineup[0]
+      for (let n = 1; n < size; n++) {
+        assert.deepEqual(queue.slice(0, 2), [winner, lineup[n]])
+        if (strategy === 'right' || (strategy === 'alternate' && n % 2)) winner = lineup[n]
+        queue = advanceDuel(queue, winner)
+      }
+      assert.deepEqual(queue, [winner])
+      assert.deepEqual(advanceDuel(queue, winner), [winner])
+    }
+  }
 })

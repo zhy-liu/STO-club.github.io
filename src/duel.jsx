@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Check, RotateCcw, Shuffle, Trophy, ArrowLeft } from 'lucide-react'
 import { staticSite, api, CopyLink, errorText, External, img, useSite } from './common'
-import { composers } from './composers'
+import { advanceDuel, composers } from './composers'
 
 const eras = [
   ['巴洛克', 'Baroque'],
@@ -64,37 +64,26 @@ export function Duel({ part }) {
     preset.every((i) => all.includes(i)) &&
     new Set(preset).size === preset.length
   const [selection, set] = useState(() => (fromInvitation ? preset : all))
-  const [round, draw] = useState([]),
-    [advanced, advance] = useState([]),
-    [count, num] = useState(0),
-    [manage, config] = useState(false)
+  const [queue, draw] = useState([])
+  const [manage, config] = useState(false)
+  const roundNumber = selection.length - queue.length + 1
   const [saving, busy] = useState(false)
   const link = location.origin + location.pathname + '#/duel/' + selection.join('-')
   function begin() {
     draw(shuffled(selection))
-    num(0)
-    advance([])
     config(false)
     window.scrollTo(0, 0)
   }
-  function pick(index) {
-    const winners = [...advanced, index]
-    if (winners.length === round.length / 2) {
-      draw(winners)
-      advance([])
-    } else advance(winners)
-    num(count + 1)
-  }
   async function save() {
     if (staticSite) {
-      localStorage.setItem('sto.composer', String(round[0]))
-      store(String(round[0]))
+      localStorage.setItem('sto.composer', String(queue[0]))
+      store(String(queue[0]))
       notify(t('已保存在当前浏览器', 'Saved in this browser'))
       return
     }
     busy(true)
     try {
-      setUser((await api('symbol', { composer: round[0] })).user)
+      setUser((await api('symbol', { composer: queue[0] })).user)
       notify(t('已保存到个人主页', 'Saved to your profile'))
     } catch (e) {
       notify(errorText(t, e))
@@ -110,7 +99,7 @@ export function Duel({ part }) {
           <ArrowLeft />
           {t('返回俱乐部', 'Club')}
         </a>
-        {round.length > 0 && (
+        {queue.length > 0 && (
           <button className="textlink" onClick={() => draw([])}>
             <RotateCcw />
             {t('重新选人', 'Reset')}
@@ -120,13 +109,16 @@ export function Duel({ part }) {
       <div className="duel">
         <div className="musicMark">♪　♬　♫</div>
         <h2>{t('古典音乐二选一', 'Composer showdown')}</h2>
-        {!round.length ? (
+        {!queue.length ? (
           <>
             <p>
-              {t('每一轮，只留下你更喜欢的那位。', 'Pick one composer from each pair.')}
+              {t(
+                '选出你更喜欢的作曲家。胜者留在左侧，迎接下一位挑战者。',
+                'Pick your favourite. The winner stays on the left to face the next challenger.',
+              )}
               <br />
               {t(
-                '最后胜出的作曲家，将成为你的乐团象征。',
+                '最后胜出的作曲家可以设为你的乐团象征。',
                 'The last composer standing can represent you in the orchestra.',
               )}
             </p>
@@ -200,18 +192,18 @@ export function Duel({ part }) {
               Open Opus · {t('生卒年与肖像', 'Dates & portraits')}
             </External>
           </>
-        ) : round.length === 1 ? (
+        ) : queue.length === 1 ? (
           <>
             <p>
               <Trophy size={18} /> {t('你的作曲家象征', 'Your composer')}
             </p>
             <div className="winner">
-              <Portrait index={round[0]} />
+              <Portrait index={queue[0]} />
             </div>
             <div className="duelActions">
-              <button disabled={saving || symbol === String(round[0])} className="btn" onClick={save}>
+              <button disabled={saving || symbol === String(queue[0])} className="btn" onClick={save}>
                 <Check />
-                {symbol === String(round[0]) ? t('已保存', 'Saved') : t('设为我的象征', 'Set as my composer')}
+                {symbol === String(queue[0]) ? t('已保存', 'Saved') : t('设为我的象征', 'Set as my composer')}
               </button>
               <button className="btn" onClick={begin}>
                 {t('再玩一次', 'Play again')}
@@ -221,22 +213,28 @@ export function Duel({ part }) {
           </>
         ) : (
           <>
-            <div className="spread progressLabel">
+            <div className="spread progressLabel" aria-live="polite" aria-atomic="true">
               <b>
-                {round.length === 2
-                  ? t('决赛', 'Final')
-                  : t(round.length + ' 强', 'Round of ' + round.length)}{' '}
-                · {advanced.length + 1} / {round.length / 2}
+                {queue.length === 2
+                  ? t('最后一轮', 'Final round')
+                  : roundNumber === 1
+                    ? t('首轮对决', 'Opening round')
+                    : t('胜者留擂', 'Winner stays')}
               </b>
               <span>
-                {count + 1} / {selection.length - 1}
+                {roundNumber} / {selection.length - 1}
               </span>
             </div>
-            <progress value={count + 1} max={selection.length - 1} />
+            <progress aria-label={t('轮次', 'Round')} value={roundNumber} max={selection.length - 1} />
             <p>{t('这两位作曲家，你更喜欢谁？', 'Which composer do you prefer?')}</p>
             <div className="pair">
-              {round.slice(advanced.length * 2, advanced.length * 2 + 2).map((i) => (
-                <button key={i} onClick={() => pick(i)}>
+              {queue.slice(0, 2).map((i, side) => (
+                <button key={i} onClick={() => draw(advanceDuel(queue, i))}>
+                  {roundNumber > 1 && (
+                    <span className="duelRole">
+                      {side === 0 ? t('上轮胜者', 'Previous winner') : t('新挑战者', 'Challenger')}
+                    </span>
+                  )}
                   <Portrait index={i} />
                 </button>
               ))}
