@@ -8,6 +8,8 @@ export const go = (path) => {
 }
 export const staticSite = import.meta.env.MODE === 'pages'
 export const img = (key) => import.meta.env.BASE_URL + 'assets/' + key + '.webp'
+export const avatar = (face) =>
+  typeof face === 'number' ? img('avatars/' + face) : import.meta.env.BASE_URL + 'assets/avatars/' + face
 export const pad = (n) => String(n).padStart(2, '0')
 export async function api(path, data = {}) {
   if (staticSite) return pagesDemo(path, data)

@@ -12,7 +12,7 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
-import { Page, Jump, External, Title, useSite, img, pad } from './common'
+import { Page, Jump, External, Title, useSite, img, avatar, pad } from './common'
 import { tracks, sections, terms, roles, members, sources, history } from './data'
 
 const slides = [
@@ -304,7 +304,7 @@ export function Home() {
                   <img loading="lazy" src={conductorPhoto} alt={t(zh, name)} />
                 </i>
               ) : (
-                <img loading="lazy" src={img('avatars/' + face)} alt={t('临时头像', 'Placeholder')} />
+                <img loading="lazy" src={avatar(face)} alt="" />
               )}
               <div>
                 <h4>{t(zh, name)}</h4>
@@ -481,7 +481,7 @@ export function History() {
           <h3>{i ? t('上届', 'Previous term') : t('本届', 'Current term')}</h3>
           {roles.map((role, j) => (
             <div className="person" key={j}>
-              {term[j] ? <img alt="" src={img('avatars/' + term[j][2])} /> : <i>—</i>}
+              {term[j] ? <img alt="" src={avatar(term[j][2])} /> : <i>—</i>}
               <div>
                 <h4>{term[j] ? t(term[j][0], term[j][1]) : '—'}</h4>
                 <small>{t(...role)}</small>
@@ -596,7 +596,7 @@ function MemberGrid({ items, showSection = false }) {
     <div className="people">
       {items.map((p) => (
         <div className="person" key={p.id}>
-          <img src={img('avatars/' + p.face)} alt="" loading="lazy" />
+          <img src={avatar(p.face)} alt="" loading="lazy" />
           <div>
             <h4>{t(...p.name)}</h4>
             <small>

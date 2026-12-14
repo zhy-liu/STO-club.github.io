@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { LeaderboardButton } from './leaderboard'
+import { gameTitles } from './leaderboards'
 import { hostRoom } from './peer-room'
 import { ArrowLeft, UsersRound } from 'lucide-react'
 import { useSite, errorText } from './common'
@@ -6,11 +8,11 @@ import { start, play, view } from '../server/games.mjs'
 import { Poker, Texas, Landlord, Truth, Pool } from './games'
 
 const options = {
-  pool: [Pool, 1, 2, '台球室', 'Pool'],
-  truth: [Truth, 2, 12, '真心话大冒险', 'Truth or dare'],
-  poker: [Poker, 2, 6, '扑克室', 'Five-card draw'],
-  texas: [Texas, 2, 6, '德州扑克', 'Texas hold’em'],
-  landlord: [Landlord, 3, 3, '斗地主', 'Dou Dizhu'],
+  pool: [Pool, 1, 2],
+  truth: [Truth, 2, 12],
+  poker: [Poker, 2, 6],
+  texas: [Texas, 2, 6],
+  landlord: [Landlord, 3, 3],
 }
 // Shared-device games stay here. Online games transition to the room route.
 export function Table({ kind }) {
@@ -18,10 +20,10 @@ export function Table({ kind }) {
   const [room, setRoom] = useState(null)
   const [covered, cover] = useState(false)
   if (!Object.hasOwn(options, kind)) return <a href="#/club">{t('返回俱乐部', 'Back to club')}</a>
-  const [Game, min, max, zh, en] = options[kind]
+  const [Game, min, max] = options[kind]
   const seat = (i) => t('玩家 ', 'Player ') + i
   const uid = room?.game.phase === 'draw' ? room.game.ready.length + 1 : (room?.game.turn ?? 1)
-  const title = t(zh, en)
+  const title = t(...gameTitles[kind])
   function begin(count) {
     setRoom({
       kind,
@@ -49,6 +51,7 @@ export function Table({ kind }) {
             <ArrowLeft />
             {t('返回俱乐部', 'Club')}
           </a>
+          <LeaderboardButton kind={kind} />
           {room && (
             <button className="textlink" onClick={() => setRoom(null)}>
               {t('重新选人数', 'Change players')}

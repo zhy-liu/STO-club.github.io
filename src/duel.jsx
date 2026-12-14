@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Check, RotateCcw, Shuffle, Trophy, ArrowLeft } from 'lucide-react'
 import { staticSite, api, CopyLink, errorText, External, img, useSite } from './common'
+import { LeaderboardButton } from './leaderboard'
 import { advanceDuel, composers } from './composers'
 
 const eras = [
@@ -28,6 +29,7 @@ export function Quiz() {
           <ArrowLeft />
           {t('返回俱乐部', 'Club')}
         </a>
+        <LeaderboardButton kind="quiz" />
         <External href={quiz}>{t('在原站打开', 'Open original')}</External>
       </div>
       <iframe
@@ -96,6 +98,7 @@ export function Duel({ part }) {
           <ArrowLeft />
           {t('返回俱乐部', 'Club')}
         </a>
+        <LeaderboardButton kind="duel" />
         {queue.length > 0 && (
           <button className="textlink" onClick={() => draw([])}>
             <RotateCcw />

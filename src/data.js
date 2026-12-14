@@ -58,7 +58,7 @@ export const terms = [
   [
     ['张敏健', 'Zhang Minjian', 11],
     ['陈柏臻', 'Chen Bozhen', 9],
-    ['宋怡萱', 'Song Yixuan', 1],
+    ['宋怡萱', 'Song Yixuan', 'song-yixuan.jpg'],
     ['赵天鸣', 'Zhao Tianming', 6],
   ],
   [

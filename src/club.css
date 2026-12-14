@@ -15,16 +15,23 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
-.activityGrid button {
+.activityCard {
+  --inset: clamp(24px, 2.8vw, 48px);
+  position: relative;
+  min-width: 0;
+}
+.activityMain {
+  width: 100%;
+  height: 100%;
   border: 1px solid var(--line);
-  padding: clamp(24px, 2.8vw, 48px);
+  padding: var(--inset);
   text-align: left;
   background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.activityGrid button:hover {
+.activityMain:hover {
   background: var(--tint);
   border-color: var(--accent);
 }
@@ -37,16 +44,230 @@
   width: 32px;
   color: var(--accent);
 }
-.activityGrid em {
-  color: var(--muted);
-  opacity: 0.5;
-}
 .activityGrid p {
   margin-bottom: 10px;
   font-size: 14px;
 }
-.activityGrid .textlink {
+.activityMain .textlink {
   margin-top: auto;
+}
+.activityCard .rankButton {
+  position: absolute;
+  right: var(--inset);
+  top: calc(var(--inset) - 4px);
+  min-height: 42px;
+}
+.rankButton {
+  gap: 6px;
+  white-space: nowrap;
+}
+.rankButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.rankDialog {
+  width: min(550px, 94vw);
+  overscroll-behavior: contain;
+  border-top: 3px solid var(--gold);
+}
+.rankDialog > div {
+  padding: 32px;
+}
+.rankHeader {
+  margin: 10px 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rankHeader label {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+}
+.rankHeader select {
+  appearance: none;
+  min-width: 0;
+  padding: 8px 32px 8px 12px;
+  color: var(--accent);
+  background: var(--surface);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.rankHeader svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  pointer-events: none;
+}
+.rankDialog table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.rankDialog th,
+.rankDialog td {
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  padding: 12px 6px;
+}
+.rankDialog thead th {
+  color: var(--muted);
+  font-size: 13px;
+  padding-block: 8px;
+}
+.rankDialog tr > :first-child {
+  text-align: center;
+  width: 17%;
+}
+.rankDialog tr > :last-child {
+  text-align: right;
+  padding-right: 12px;
+  white-space: nowrap;
+}
+.rankDialog tbody tr:first-child {
+  background: var(--tint);
+}
+.rankDialog td {
+  font: 500 21px/1.3 var(--serif);
+}
+.rankDialog .place {
+  display: inline-grid;
+  grid-template-columns: 19px 18px;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.rankDialog tr:nth-child(n + 4) .place::before {
+  content: '';
+}
+.rankDialog tr:first-child .place,
+.rankDialog tr:first-child td:last-child {
+  color: var(--accent);
+}
+.rankDialog tr:first-child .place svg {
+  color: #bb8727;
+}
+.rankDialog tr:nth-child(2) .place svg {
+  color: #858e9d;
+}
+.rankDialog tr:nth-child(3) .place svg {
+  color: #b16d46;
+}
+.rankMember {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 17px/1.4 var(--serif);
+  overflow-wrap: anywhere;
+}
+.rankMember img {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.rankMember small {
+  display: block;
+  font:
+    12px/1.6 'Helvetica Neue',
+    Arial,
+    sans-serif;
+  margin-top: 3px;
+}
+#rankNote {
+  font-size: 13px;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+@media (max-width: 540px) {
+  .rankDialog > div {
+    padding: 21px 15px;
+  }
+  .rankDialog .close {
+    top: 9px;
+    right: 10px;
+  }
+  .rankDialog h2 {
+    font-size: 23px;
+  }
+  .rankHeader {
+    margin-block: 8px 12px;
+  }
+  .rankHeader label {
+    width: 100%;
+  }
+  .rankHeader select {
+    font-size: 16px;
+  }
+  .rankDialog tr > :last-child {
+    padding-right: 4px;
+  }
+  .rankDialog th,
+  .rankDialog td {
+    padding: 10px 3px;
+  }
+  .rankDialog td {
+    font-size: 17px;
+  }
+  .rankDialog .place {
+    gap: 0;
+    grid-template-columns: 17px 14px;
+  }
+  .rankDialog .place svg {
+    width: 16px;
+  }
+  .rankMember {
+    gap: 7px;
+    font-size: 15px;
+  }
+  .rankMember img {
+    width: 36px;
+    height: 36px;
+  }
+  .rankMember small {
+    font-size: 11px;
+  }
+  .rankDialog thead th {
+    font-size: 12px;
+  }
+}
+@media (max-height: 660px) {
+  .rankDialog > div {
+    padding-block: 14px;
+  }
+  .rankDialog .eyebrow {
+    display: none;
+  }
+  .rankHeader {
+    gap: 6px;
+    margin-block: 0 4px;
+    padding-right: 36px;
+  }
+  .rankDialog .close {
+    top: 10px;
+  }
+  .rankDialog th,
+  .rankDialog td {
+    padding-block: 6px;
+  }
+  .rankMember small {
+    margin-top: 1px;
+    line-height: 1.35;
+  }
+  #rankNote {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) and (max-height: 660px) {
+  .rankHeader {
+    padding-right: 0;
+  }
 }
 .library {
   display: grid;
@@ -540,7 +761,7 @@
   .activityGrid {
     grid-template-columns: 1fr;
   }
-  .activityGrid button {
+  .activityMain {
     gap: 7px;
   }
   .activityGrid .spread {

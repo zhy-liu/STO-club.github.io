@@ -21,62 +21,56 @@ import { hostRoom, takeHost, connectRoom } from './peer-room'
 import { composers } from './composers'
 import { tracks } from './data'
 import { Poker, Pool, Truth, Texas, Landlord } from './games'
+import { LeaderboardButton } from './leaderboard'
+import { gameTitles } from './leaderboards'
 import { Dinner } from './dinner'
 
 const activities = {
   pool: [
     CircleDot,
-    '台球室',
-    'Pool',
+    ...gameTitles.pool,
     '单人练习或两人对局，瞄准、蓄力、击球。',
     'Aim and shoot in solo practice or play a friend.',
   ],
   poker: [
     ClubIcon,
-    '扑克室',
-    'Poker',
+    ...gameTitles.poker,
     '2 至 6 人五张换牌，换牌后一起亮牌比大小。',
     'Five-card draw for 2–6 players. One draw, then showdown.',
   ],
   texas: [
     ClubIcon,
-    '德州扑克',
-    'Texas hold’em',
+    ...gameTitles.texas,
     '2 至 6 人，虚拟筹码，翻牌、转牌与河牌。',
     '2–6 players. Play chips, four betting rounds.',
   ],
   landlord: [
     Gamepad2,
-    '斗地主',
-    'Dou Dizhu',
+    ...gameTitles.landlord,
     '三人叫分，地主与农民对决。',
     'Three players. One landlord against two farmers.',
   ],
   truth: [
     Dices,
-    '真心话大冒险',
-    'Truth or dare',
+    ...gameTitles.truth,
     '每人轮流抽一道题，可以随时跳过。',
     'Take turns drawing prompts. Skip any you like.',
   ],
   dinner: [
     Utensils,
-    '是啊 吃什么',
-    'What’s for dinner?',
+    ...gameTitles.dinner,
     '发起饭搭子投票，添加菜名或餐厅，一起决定排练后去哪吃。',
     'Start a dinner poll. Suggest a dish or restaurant and vote together after rehearsal.',
   ],
   duel: [
     Shuffle,
-    '古典音乐二选一',
-    'Composer showdown',
+    ...gameTitles.duel,
     '从 32 位作曲家中，选出你的作曲家象征。',
     'Pick your musical alter ego from 32 composers.',
   ],
   quiz: [
     Music2,
-    '你是哪位古典作曲家？',
-    'Which composer are you?',
+    ...gameTitles.quiz,
     '20 道题，探索你的音乐性格。',
     'Discover your musical personality in 20 questions.',
   ],
@@ -153,33 +147,39 @@ export function Club() {
       </div>
       <div className="activityGrid">
         {Object.entries(activities).map(([id, [Icon, zh, en, info, detail]], i) => (
-          <button key={id} disabled={busy} onClick={() => (id === 'music' ? go('music') : create(id))}>
-            <div className="spread">
-              <Icon />
-              <em>{pad(i + 1)}</em>
-            </div>
-            <h3>{t(zh, en)}</h3>
-            <p>
-              {staticSite && id === 'music'
-                ? t(
-                    '独自聆听，或邀请朋友同步播放排练曲目。',
-                    'Listen solo or invite friends to sync the rehearsal playlist.',
-                  )
-                : t(info, detail)}
-            </p>
-            <span className="textlink">
-              {id === 'dinner'
-                ? t('发起投票', 'Start poll')
-                : i < 5
-                  ? staticSite
-                    ? t('联机或同屏', 'Online or local')
-                    : t('创建房间', 'Create room')
-                  : id === 'music'
-                    ? t('进入音乐室', 'Music room')
-                    : t('开始游戏', 'Play')}
-              <ArrowRight />
-            </span>
-          </button>
+          <div key={id} className="activityCard">
+            <button
+              className="activityMain"
+              disabled={busy}
+              onClick={() => (id === 'music' ? go('music') : create(id))}
+            >
+              <div className="spread">
+                <Icon />
+              </div>
+              <h3>{t(zh, en)}</h3>
+              <p>
+                {staticSite && id === 'music'
+                  ? t(
+                      '独自聆听，或邀请朋友同步播放排练曲目。',
+                      'Listen solo or invite friends to sync the rehearsal playlist.',
+                    )
+                  : t(info, detail)}
+              </p>
+              <span className="textlink">
+                {id === 'dinner'
+                  ? t('发起投票', 'Start poll')
+                  : i < 5
+                    ? staticSite
+                      ? t('联机或同屏', 'Online or local')
+                      : t('创建房间', 'Create room')
+                    : id === 'music'
+                      ? t('进入音乐室', 'Music room')
+                      : t('开始游戏', 'Play')}
+                <ArrowRight />
+              </span>
+            </button>
+            <LeaderboardButton kind={id} />
+          </div>
         ))}
       </div>
     </Page>
@@ -735,6 +735,7 @@ function RoomView({ room, uid, clock, post }) {
             </small>
           </div>
           <div className="actions">
+            <LeaderboardButton kind={room.kind} />
             <CopyLink value={location.origin + location.pathname + '#/room/' + room.id} />
             <button className="textlink" onClick={() => post('leave')}>
               <LogOut />
