@@ -42,7 +42,7 @@ export function Page({ title, category, photo = '7095718', children, extra }) {
   const { t } = useSite()
   return (
     <>
-      <div className="banner" style={{ '--image': 'url(' + img(photo) + ')' }}>
+      <div className="banner" style={{ '--image': `url("${new URL(img(photo), document.baseURI).href}")` }}>
         <div className="wrap">
           <span className="eyebrow">{category || title[1]}</span>
           <h1>{t(...title)}</h1>

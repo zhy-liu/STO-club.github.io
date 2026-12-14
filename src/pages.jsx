@@ -83,6 +83,12 @@ export function Home() {
     [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     s = slides[index]
   useEffect(() => {
+    // Fetch the next slide during the current one, so slow connections don't leave a blank frame.
+    const next = new Image()
+    next.fetchPriority = 'low'
+    next.src = img(slides[(index + 1) % slides.length].photo)
+  }, [index])
+  useEffect(() => {
     if (paused) return
     let timer
     function schedule() {
